@@ -2,10 +2,8 @@ import { createClient } from '@supabase/supabase-js';
 import { AccessToken } from 'livekit-server-sdk';
 
 export default async function handler(req, res) {
-  // Always return JSON
   res.setHeader('Content-Type', 'application/json');
 
-  // Allow CORS preflight if needed
   if (req.method === 'OPTIONS') {
     return res.status(200).end();
   }
@@ -33,7 +31,6 @@ export default async function handler(req, res) {
       });
     }
 
-    // Verify Supabase Authorization header
     const authHeader = req.headers.authorization || '';
     const bearerToken = authHeader.startsWith('Bearer ')
       ? authHeader.slice(7).trim()
@@ -53,7 +50,6 @@ export default async function handler(req, res) {
       return res.status(401).json({ error: 'Invalid or expired session token' });
     }
 
-    // Read room & participant name from query string or POST body
     const room = (req.query?.room || req.body?.room || '').toString().trim();
     const rawName = (
       req.query?.name ||
@@ -87,6 +83,8 @@ export default async function handler(req, res) {
     return res.status(200).json({
       token,
       url: livekitUrl,
+      wsUrl: livekitUrl,
+      livekitUrl,
       room,
       identity: user.id,
       name: rawName,
