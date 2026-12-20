@@ -1,4 +1,4 @@
-import { createClient } from '@supabase/supabase-js';import { createClient } from '@supabase/supabase-js';
+import { createClient } from '@supabase/supabase-js';
 import { AccessToken } from 'livekit-server-sdk';
 
 // Values are loaded automatically from Vercel -> Settings -> Environment Variables
