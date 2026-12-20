@@ -1,9 +1,23 @@
-import { createClient } from '@supabase/supabase-js';
+import { createClient } from '@supabase/supabase-js';import { createClient } from '@supabase/supabase-js';
 import { AccessToken } from 'livekit-server-sdk';
+
+// Values are loaded automatically from Vercel -> Settings -> Environment Variables
+const SUPABASE_URL = process.env.SUPABASE_URL;
+const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const LIVEKIT_URL = process.env.LIVEKIT_URL;
+const LIVEKIT_API_KEY = process.env.LIVEKIT_API_KEY;
+const LIVEKIT_API_SECRET = process.env.LIVEKIT_API_SECRET;
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
     return res.status(405).json({ error: 'Method not allowed' });
+  }
+
+  // Helpful check if any Vercel Environment Variable is missing
+  if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY || !LIVEKIT_URL || !LIVEKIT_API_KEY || !LIVEKIT_API_SECRET) {
+    return res.status(500).json({
+      error: 'Missing required environment variables in Vercel ('https://tpxtqmmoowrvmjwdholh.supabase.co', 'sb_publishable_OVoMNrw4ud15fkpbbVRsaQ_3Z8MpPwM', 'wss://chat-e-wnn0i5uq.livekit.cloud', 'APIwNtCpANFPzKK','c0XoreS7T9MZSvV3L2xJbvrXe3A7zFjNEFeXXiHt2XQA' ).'
+    });
   }
 
   try {
@@ -13,10 +27,7 @@ export default async function handler(req, res) {
       return res.status(401).json({ error: 'Missing Authorization token' });
     }
 
-    const supabase = createClient(
-      process.env.SUPABASE_URL,
-      process.env.SUPABASE_SERVICE_ROLE_KEY
-    );
+    const supabase = createClient('https://tpxtqmmoowrvmjwdholh.supabase.co', 'sb_publishable_OVoMNrw4ud15fkpbbVRsaQ_3Z8MpPwM');
 
     // 1. Verify Supabase user
     const { data: { user }, error: userError } = await supabase.auth.getUser(jwt);
@@ -51,16 +62,12 @@ export default async function handler(req, res) {
     const name = displayName || profile?.full_name || user.user_metadata?.full_name || user.email || 'Guest';
 
     // 4. Sign LiveKit token
-    const at = new AccessToken(
-      process.env.LIVEKIT_API_KEY,
-      process.env.LIVEKIT_API_SECRET,
-      {
-        identity: user.id,
-        name,
-        metadata: JSON.stringify({ avatarUrl: profile?.avatar_url || null }),
-        ttl: '2h',
-      }
-    );
+    const at = new AccessToken('APIwNtCpANFPzKK', 'c0XoreS7T9MZSvV3L2xJbvrXe3A7zFjNEFeXXiHt2XQA', {
+      identity: user.id,
+      name,
+      metadata: JSON.stringify({ avatarUrl: profile?.avatar_url || null }),
+      ttl: '2h',
+    });
 
     at.addGrant({
       room,
@@ -74,7 +81,7 @@ export default async function handler(req, res) {
 
     return res.status(200).json({
       token,
-      livekitUrl: process.env.LIVEKIT_URL,
+      livekitUrl: LIVEKIT_URL,
       isHost: Boolean(meeting && meeting.host_id === user.id),
     });
   } catch (err) {
