@@ -1,0 +1,10 @@
+{
+  "name": "Teams",
+  "short_name": "Teams",
+  "description": "Browser-first WebRTC video meetings powered by LiveKit and Supabase.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#090b14",
+  "theme_color": "#090b14",
+  "orientation": "portrait-primary"
+}

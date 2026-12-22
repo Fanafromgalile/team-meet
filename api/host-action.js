@@ -1,86 +1,59 @@
 import { createClient } from '@supabase/supabase-js';
-import { LiveKitAPI, TrackType } from 'livekit-server-sdk';
-
-// Values are loaded automatically from Vercel -> Settings -> Environment Variables
-const SUPABASE_URL = process.env.SUPABASE_URL;
-const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
-const LIVEKIT_URL = process.env.LIVEKIT_URL;
-const LIVEKIT_API_KEY = process.env.LIVEKIT_API_KEY;
-const LIVEKIT_API_SECRET = process.env.LIVEKIT_API_SECRET;
+import { RoomServiceClient } from 'livekit-server-sdk';
 
 export default async function handler(req, res) {
-  if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Method not allowed' });
-  }
-
-  if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY || !LIVEKIT_URL || !LIVEKIT_API_KEY || !LIVEKIT_API_SECRET) {
-    return res.status(500).json({
-      error: 'Missing required environment variables in Vercel ('https://tpxtqmmoowrvmjwdholh.supabase.co','sb_publishable_OVoMNrw4ud15fkpbbVRsaQ_3Z8MpPwM' , 'wss://chat-e-wnn0i5uq.livekit.cloud', 'APIwNtCpANFPzKK', 'c0XoreS7T9MZSvV3L2xJbvrXe3A7zFjNEFeXXiHt2XQA').'
-    });
-  }
+  res.setHeader('Content-Type', 'application/json');
+  res.setHeader('Cache-Control', 'no-store');
+  if (req.method === 'OPTIONS') return res.status(200).end();
+  if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
   try {
-    const authHeader = req.headers.authorization || '';
-    const jwt = authHeader.replace(/^Bearer\s+/i, '');
-    if (!jwt) {
-      return res.status(401).json({ error: 'Missing Authorization token' });
-    }
+    const supabaseUrl = process.env.SUPABASE_URL;
+    const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    const livekitUrl = process.env.LIVEKIT_URL;
+    const livekitApiKey = process.env.LIVEKIT_API_KEY;
+    const livekitApiSecret = process.env.LIVEKIT_API_SECRET;
 
-    const supabase = createClient('https://tpxtqmmoowrvmjwdholh.supabase.co', 'sb_publishable_OVoMNrw4ud15fkpbbVRsaQ_3Z8MpPwM');
+    if (!supabaseUrl || !supabaseServiceKey) return res.status(500).json({ error: 'Missing Supabase env vars' });
+    if (!livekitUrl || !livekitApiKey || !livekitApiSecret) return res.status(500).json({ error: 'Missing LiveKit env vars' });
 
-    const { data: { user }, error: userError } = await supabase.auth.getUser(jwt);
-    if (userError || !user) {
-      return res.status(401).json({ error: 'Invalid or expired session' });
-    }
+    const authHeader = req.headers.authorization || req.headers.Authorization || '';
+    const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : null;
+    if (!token) return res.status(401).json({ error: 'Missing Authorization token' });
 
-    const { action, roomCode, locked } = req.body || {};
-    if (!action || !roomCode) {
-      return res.status(400).json({ error: 'Missing action or roomCode' });
-    }
+    const supabase = createClient(supabaseUrl, supabaseServiceKey);
+    const { data: { user }, error: authError } = await supabase.auth.getUser(token);
+    if (authError || !user) return res.status(401).json({ error: 'Invalid session' });
 
-    const { data: meeting } = await supabase
-      .from('meetings')
-      .select('host_id')
-      .eq('room_code', roomCode)
-      .maybeSingle();
+    const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
+    const { action, room, locked } = body;
+    if (!action || !room) return res.status(400).json({ error: 'Missing action or room' });
 
-    if (meeting && meeting.host_id !== user.id) {
-      return res.status(403).json({ error: 'Only the host can perform this action.' });
-    }
-
-    if (action === 'lock') {
-      await supabase
-        .from('meetings')
-        .update({ is_locked: Boolean(locked) })
-        .eq('room_code', roomCode);
-      return res.status(200).json({ ok: true, locked: Boolean(locked) });
-    }
+    const httpUrl = livekitUrl.replace(/^wss:\/\//i, 'https://').replace(/^ws:\/\//i, 'http://');
+    const roomService = new RoomServiceClient(httpUrl, livekitApiKey, livekitApiSecret);
 
     if (action === 'mute_all') {
-      const hostUrl = LIVEKIT_URL
-        .replace(/^wss:\/\//i, 'https://chat-e-wnn0i5uq.livekit.cloud')
-        .replace(/^ws:\/\//i, 'http://chat-e-wnn0i5uq.livekit.cloud');
-
-      const livekit = new LiveKitAPI({
-        host: hostUrl,
-        apiKey: LIVEKIT_API_KEY,
-        secret: LIVEKIT_API_SECRET,
-      });
-
-      const participants = await livekit.room.listParticipants(roomCode);
+      const participants = await roomService.listParticipants(room);
       for (const p of participants) {
-        if (p.identity === user.id) continue; // Keep host unmuted
-        for (const t of p.tracks || []) {
-          if (t.type === TrackType.AUDIO && !t.muted) {
-            await livekit.room.mutePublishedTrack(roomCode, p.identity, t.sid, true);
+        if (p.identity === user.id) continue;
+        for (const track of p.tracks || []) {
+          const isAudio = track.type === 0 || track.type === 'AUDIO';
+          if (isAudio && !track.muted) {
+            await roomService.mutePublishedTrack(room, p.identity, track.sid, true);
           }
         }
       }
-      return res.status(200).json({ ok: true });
+      return res.status(200).json({ ok: true, action: 'mute_all' });
+    }
+
+    if (action === 'lock_room') {
+      await roomService.updateRoomMetadata(room, JSON.stringify({ locked: Boolean(locked) }));
+      return res.status(200).json({ ok: true, action: 'lock_room', locked: Boolean(locked) });
     }
 
     return res.status(400).json({ error: `Unknown action: ${action}` });
   } catch (err) {
-    return res.status(500).json({ error: err.message || 'Server error' });
+    console.error('host-action error:', err);
+    return res.status(500).json({ error: err?.message || 'Host action failed' });
   }
 }
