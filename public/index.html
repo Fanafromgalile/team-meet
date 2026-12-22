@@ -2616,6 +2616,84 @@
       color: var(--text);
     }
 
+
+    /* ================= v2: PROFESSIONAL CHATS, AUTO-STATUS & DIAL-IN ================= */
+    #chatsHubView {
+      border: 1px solid rgba(99, 102, 241, 0.2);
+      background: #0b0f1c;
+    }
+    .chat-sidebar-head {
+      padding: 16px 16px 12px;
+      background: rgba(13, 17, 31, 0.85);
+    }
+    .chat-main-header {
+      padding: 12px 18px;
+      background: rgba(12, 16, 29, 0.96);
+    }
+    .chat-main-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .chat-main-actions::-webkit-scrollbar { display: none; }
+    .hub-bubble {
+      background: #141a2e;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    }
+    .hub-msg-row.self .hub-bubble {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.24), rgba(59, 130, 246, 0.18));
+      border-color: rgba(99, 102, 241, 0.4);
+    }
+    .chat-header-menu-btn {
+      position: relative;
+    }
+    .status-label-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+    }
+    .dial-in-bar {
+      display: flex;
+      gap: 8px;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(99, 102, 241, 0.06);
+    }
+    .dial-in-bar input {
+      flex: 1;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text);
+      font-size: 12.5px;
+      outline: none;
+    }
+    .dial-in-bar input:focus { border-color: var(--green); }
+    .dial-in-bar button {
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: none;
+      background: var(--green);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .dial-in-bar button:hover { background: #818cf8; }
+
   </style>
   <script type="module">
     try {
@@ -2971,10 +3049,16 @@
             <button type="button" class="ctrl-btn active" id="meetNowBtn" title="Start video call from this chat">📹 Video</button>
             <button type="button" class="ctrl-btn chat-poll-btn" id="openPollsBtn" title="Create & post a poll in chat">📊 Poll</button>
             <button type="button" class="ctrl-btn" id="askGeminiChatBtn" title="Ask Gemini AI about this chat">✨ Ask Gemini</button>
-            <button type="button" class="ctrl-btn" id="muteActiveChatBtn" title="Mute or unmute notifications">🔕 Mute</button>
-            <button type="button" class="ctrl-btn" id="archiveActiveChatBtn" title="Archive or unarchive this chat">📦 Archive</button>
-            <button type="button" class="ctrl-btn logout-btn" id="blockActiveChatBtn" title="Block or unblock this user">🚫 Block</button>
-            <button type="button" class="ctrl-btn logout-btn" id="deleteActiveChatBtn" title="Delete this conversation">🗑️ Delete</button>
+            <div class="popover-wrap">
+              <button type="button" class="ctrl-btn" id="chatMoreMenuBtn" title="More chat options">⋯ More</button>
+              <div class="toolbar-menu" id="chatMoreMenu" style="bottom:auto;top:40px;right:0;">
+                <button type="button" class="toolbar-menu-item" id="muteActiveChatBtn"><span>🔕 Mute Chat</span></button>
+                <button type="button" class="toolbar-menu-item" id="archiveActiveChatBtn"><span>📦 Archive Chat</span></button>
+                <div class="toolbar-menu-divider"></div>
+                <button type="button" class="toolbar-menu-item danger" id="blockActiveChatBtn"><span>🚫 Block User</span></button>
+                <button type="button" class="toolbar-menu-item danger" id="deleteActiveChatBtn"><span>🗑️ Delete Conversation</span></button>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -3111,6 +3195,10 @@
       <div class="drawer-header">
         <span>Participants (<span id="participantCount">1</span>)</span>
         <button type="button" class="ctrl-btn" id="closePeopleBtn" style="padding:4px 8px;">✕</button>
+      </div>
+      <div class="dial-in-bar">
+        <input id="dialInEmailInput" type="email" placeholder="Invite / dial in by email..." />
+        <button type="button" id="dialInSendBtn">📞 Call in</button>
       </div>
       <div id="participantsList" class="drawer-body"></div>
     </aside>
@@ -3259,6 +3347,7 @@
           <span class="timer-text" id="meetingTimer">00:00</span>
         </span>
         <button type="button" class="ctrl-btn" id="copyInviteBtn" title="Copy meeting invite link">🔗 Copy Link</button>
+        <button type="button" class="ctrl-btn" id="quickDialInBtn" title="Dial someone into this meeting">📞 Dial In</button>
       </div>
 
       <!-- Center: Essential Live Call Controls Only -->
@@ -4170,8 +4259,8 @@
 
       try {
         const headers = { 'Content-Type': 'application/json' };
-        const { data: { session } } = await supabaseClient.auth.getSession();
-        if (session?.access_token) headers['Authorization'] = `Bearer ${session.access_token}`;
+        const _tok = await getFreshBearerToken();
+        if (_tok) headers['Authorization'] = `Bearer ${_tok}`;
 
         const res = await fetch('/api/ai-transcribe', {
           method: 'POST',
@@ -4300,6 +4389,7 @@
         document.getElementById('userGreeting').textContent = session.user.email;
         updateLobbyAvatarPreview();
         renderRecentRooms();
+        setMyPresenceStatus('available');
         renderSavedTranscripts();
         showScreen('lobbyScreen');
       }
@@ -4699,6 +4789,7 @@
         room.on(RoomEvent.Disconnected, () => {
           clearInterval(timerInterval);
           stopBgCanvasLoop();
+          setMyPresenceStatus('available');
           showToast('Disconnected from meeting');
         });
 
@@ -4716,6 +4807,7 @@
         window.history.replaceState({}, '', `${window.location.origin}/?room=${encodeURIComponent(roomName)}`);
         refreshParticipantsList();
         startMeetingTimer();
+        setMyPresenceStatus('busy');
         showScreen('meetingScreen');
         showToast(`Joined: ${roomName}`);
       } catch (err) {
@@ -5632,8 +5724,8 @@
       const ctx = thread.messages.slice(-10).map((m) => `${m.sender} (${m.time}): ${m.text}`).join('\n');
       try {
         const headers = { 'Content-Type': 'application/json' };
-        const { data: { session } } = await supabaseClient.auth.getSession();
-        if (session?.access_token) headers['Authorization'] = `Bearer ${session.access_token}`;
+        const _tok = await getFreshBearerToken();
+        if (_tok) headers['Authorization'] = `Bearer ${_tok}`;
 
         const res = await fetch('/api/ai-transcribe', {
           method: 'POST',
@@ -7010,6 +7102,97 @@ Click to join video conference`;
     document.getElementById('meetingChatPollBtn')?.addEventListener('click', () => {
       document.getElementById('pollsModal')?.classList.remove('hidden');
       renderPolls();
+    });
+
+
+    // ================= v2: AUTO-STATUS (In a meeting / 30-min Away) & DIAL-IN =================
+    function setMyPresenceStatus(statusVal, toastMsg = '') {
+      const sel = document.getElementById('myStatusSelect');
+      const dot = document.getElementById('myStatusDot');
+      if (sel) sel.value = statusVal;
+      if (dot) dot.className = `status-dot ${statusVal}`;
+      localStorage.setItem('teams_my_status', statusVal);
+      if (toastMsg) showToast(toastMsg);
+    }
+
+    // 30-minute idle timer -> automatically switch status to "Away"
+    const IDLE_LIMIT_MS = 30 * 60 * 1000;
+    let idleTimer = null;
+    function resetIdleTimer() {
+      clearTimeout(idleTimer);
+      // Only switch back to Available if user was auto-set to away and is not in a meeting
+      idleTimer = setTimeout(() => {
+        if (!room) {
+          setMyPresenceStatus('away', 'Status changed to Away (idle for 30 min)');
+        }
+      }, IDLE_LIMIT_MS);
+    }
+    ['mousemove', 'keydown', 'click', 'scroll', 'touchstart'].forEach((evt) => {
+      window.addEventListener(evt, resetIdleTimer, { passive: true });
+    });
+    resetIdleTimer();
+
+    // Chat ⋯ More dropdown menu toggle
+    const chatMoreMenuBtn = document.getElementById('chatMoreMenuBtn');
+    const chatMoreMenu = document.getElementById('chatMoreMenu');
+    chatMoreMenuBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      chatMoreMenu?.classList.toggle('open');
+    });
+    document.addEventListener('click', () => {
+      chatMoreMenu?.classList.remove('open');
+    });
+
+    // Easy "Dial Someone In" (works from toolbar button or People drawer)
+    async function dialSomeoneIn(emailArg = '') {
+      const input = document.getElementById('dialInEmailInput');
+      const email = (emailArg || input?.value || prompt('Enter email address to dial into this meeting:') || '').trim().toLowerCase();
+      if (!email || !email.includes('@')) return showToast('Enter a valid email address to dial in');
+      if (!currentRoomName) return showToast('Join a meeting first');
+
+      const inviteUrl = `${window.location.origin}/?room=${encodeURIComponent(currentRoomName)}`;
+      // Copy link as instant backup
+      try { await navigator.clipboard.writeText(inviteUrl); } catch {}
+
+      try {
+        const token = await getFreshBearerToken();
+        if (token) {
+          await fetch('/api/chats', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+            body: JSON.stringify({ action: 'create_dm', target_email: email }),
+          }).then(async (r) => {
+            if (!r.ok) return;
+            const d = await r.json();
+            if (d?.thread?.id) {
+              await fetch('/api/chats', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                body: JSON.stringify({
+                  action: 'send_message',
+                  thread_id: d.thread.id,
+                  text: `📞 Incoming meeting invite: Join "${currentRoomName}" right now: ${inviteUrl}`,
+                }),
+              });
+            }
+          });
+        }
+      } catch {}
+
+      if (input) input.value = '';
+      showToast(`Dialed in ${email} (invite sent & link copied)`);
+    }
+
+    document.getElementById('dialInSendBtn')?.addEventListener('click', () => dialSomeoneIn());
+    document.getElementById('dialInEmailInput')?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') dialSomeoneIn();
+    });
+    document.getElementById('quickDialInBtn')?.addEventListener('click', () => {
+      document.getElementById('chatPanel')?.classList.remove('open');
+      document.getElementById('transcriptPanel')?.classList.remove('open');
+      document.getElementById('participantsPanel')?.classList.add('open');
+      refreshParticipantsList();
+      document.getElementById('dialInEmailInput')?.focus();
     });
 
     // Init
