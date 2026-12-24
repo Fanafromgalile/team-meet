@@ -1405,9 +1405,10 @@
       width: 9px;
       height: 9px;
       border-radius: 50%;
-      background: #6366f1;
+      background: #10b981;
       border: 1.5px solid #0a0e1a;
       flex-shrink: 0;
+      box-shadow: 0 0 6px rgba(16, 185, 129, 0.55);
     }
     .status-dot.busy { background: #ef4444; }
     .status-dot.away { background: #f59e0b; }
@@ -3015,6 +3016,96 @@
         border-left: none !important;
       }
     }
+
+
+    /* ================= v1.9.0: BOTTOM-RIGHT CHAT POPUP & CENTER INCOMING CALL MODAL ================= */
+    #chatMessagePopup {
+      position: fixed;
+      right: 20px;
+      bottom: 24px;
+      width: 340px;
+      max-width: calc(100vw - 32px);
+      background: #11172a;
+      border: 1px solid var(--border-green);
+      border-left: 4px solid var(--green);
+      border-radius: 14px;
+      padding: 14px 16px;
+      z-index: 520;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      animation: slideInPopup 0.25s ease-out;
+    }
+    .cmp-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .cmp-title { font-size: 13.5px; font-weight: 800; color: var(--text); }
+    .cmp-body {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .cmp-actions { display: flex; gap: 8px; margin-top: 2px; }
+
+    #incomingCallModal {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 6, 14, 0.78);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 600;
+      padding: 16px;
+    }
+    .icm-card {
+      width: 100%;
+      max-width: 380px;
+      background: #101526;
+      border: 1px solid #10b981;
+      border-radius: 20px;
+      padding: 28px 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.75);
+      animation: slideInPopup 0.22s ease-out;
+    }
+    .icm-ring {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: rgba(16, 185, 129, 0.16);
+      border: 2px solid #10b981;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      animation: recPulse 1.2s infinite;
+    }
+    .icm-title { font-size: 18px; font-weight: 800; color: var(--text); }
+    .icm-sub { font-size: 13px; color: var(--muted); }
+    .icm-actions {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+      margin-top: 6px;
+    }
+    .icm-actions button { flex: 1; padding: 11px 16px; border-radius: 10px; font-weight: 700; font-size: 13.5px; cursor: pointer; border: none; }
+    .icm-accept { background: #10b981; color: #ffffff; }
+    .icm-accept:hover { background: #34d399; }
+    .icm-decline { background: #dc2626; color: #ffffff; }
+    .icm-decline:hover { background: #ef4444; }
 
   </style>
   <script type="module">
@@ -5388,14 +5479,29 @@
 
     document.getElementById('toggleScreenBtn')?.addEventListener('click', async (e) => {
       if (!room?.localParticipant) return;
+      if (!navigator.mediaDevices || typeof navigator.mediaDevices.getDisplayMedia !== 'function') {
+        showToast('Screen sharing is not supported by this mobile browser. Open in Chrome/Edge on desktop or Android Chrome.');
+        return;
+      }
+      const btn = e.currentTarget;
+      const nextState = !screenEnabled;
       try {
-        screenEnabled = !screenEnabled;
-        await room.localParticipant.setScreenShareEnabled(screenEnabled);
-        e.currentTarget.classList.toggle('active', screenEnabled);
-        e.currentTarget.textContent = screenEnabled ? '🛑 Stop Share' : '🖥️ Share';
-      } catch {
+        await room.localParticipant.setScreenShareEnabled(nextState, {
+          audio: false,
+          resolution: { width: 1280, height: 720, frameRate: 15 },
+        });
+        screenEnabled = nextState;
+        btn.classList.toggle('active', screenEnabled);
+        btn.textContent = screenEnabled ? '🛑 Stop Share' : '🖥️ Share';
+        showToast(screenEnabled ? 'Screen sharing started' : 'Screen sharing stopped');
+      } catch (err) {
         screenEnabled = false;
-        showToast('Screen share cancelled');
+        btn.classList.remove('active');
+        btn.textContent = '🖥️ Share';
+        const msg = (err && err.name === 'NotAllowedError')
+          ? 'Screen share permission denied or cancelled'
+          : 'Screen share is not supported on this device/browser';
+        showToast(msg);
       }
     });
 
@@ -5409,11 +5515,13 @@
 
     bgToggleBtn?.addEventListener('click', (e) => {
       e.stopPropagation();
+      ensureMenuInBody(bgPopover);
       bgPopover?.classList.toggle('open');
       reactionPopover?.classList.remove('open');
     });
     reactToggleBtn?.addEventListener('click', (e) => {
       e.stopPropagation();
+      ensureMenuInBody(reactionPopover);
       reactionPopover?.classList.toggle('open');
       bgPopover?.classList.remove('open');
     });
@@ -6140,6 +6248,24 @@
             saveChatState();
             renderChatSidebar();
             if (thread.id === chatState.activeId) renderActiveChat();
+
+            // Trigger bottom-right chat popup or center-screen incoming call popup
+            const myEmailLower = (document.getElementById('userGreeting')?.textContent || '').trim().toLowerCase();
+            const isFromOther = (row.sender_email || '').toLowerCase() !== myEmailLower;
+            if (isFromOther && !thread.muted && !thread.blocked) {
+              const msgText = String(row.text || '');
+              const roomMatch = msgText.match(/[?&]room=([A-Za-z0-9\-_]+)/);
+              if (roomMatch && (msgText.includes('Incoming meeting invite') || msgText.includes('📞'))) {
+                showIncomingCallPopup(row.sender_name || row.sender_email || 'Team member', decodeURIComponent(roomMatch[1]));
+              } else {
+                const isViewingThisChat =
+                  !document.getElementById('chatsHubView')?.classList.contains('hidden') &&
+                  thread.id === chatState.activeId;
+                if (!isViewingThisChat) {
+                  showChatMessagePopup(row.sender_name || row.sender_email || 'New message', msgText, thread.id);
+                }
+              }
+            }
           }
         )
         .subscribe();
@@ -6573,18 +6699,27 @@
     });
 
     document.getElementById('submitAddUserBtn')?.addEventListener('click', async () => {
+      const btn = document.getElementById('submitAddUserBtn');
       const email = (document.getElementById('addUserEmailInput')?.value || '').trim().toLowerCase();
       if (!email || !email.includes('@')) return showToast('Enter a valid email address');
+      if (!supabaseClient) return showToast('Supabase credentials are not configured yet');
+
+      if (btn) { btn.disabled = true; btn.textContent = 'Adding...'; }
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 10000);
 
       try {
-        if (!supabaseClient) return showToast('Supabase credentials are not configured yet');
         const token = await getFreshBearerToken();
         if (!token) {
-          return showToast('Your session expired. Please sign out and sign back in.');
+          showToast('Your session expired. Please sign out and sign back in.');
+          return;
         }
         const { data: { session } } = await supabaseClient.auth.getSession();
         const myEmail = (session?.user?.email || '').toLowerCase();
-        if (email === myEmail) return showToast('You cannot add yourself');
+        if (email === myEmail) {
+          showToast('You cannot add yourself');
+          return;
+        }
 
         const res = await fetch('/api/chats', {
           method: 'POST',
@@ -6596,8 +6731,9 @@
             action: 'create_dm',
             target_email: email,
           }),
+          signal: controller.signal,
         });
-        const data = await res.json();
+        const data = await res.json().catch(() => ({}));
         if (res.status === 404 || data.userNotFound) {
           pendingInviteEmail = email;
           document.getElementById('notFoundEmailText').textContent = email;
@@ -6607,7 +6743,8 @@
           return;
         }
         if (!res.ok) {
-          return showToast(data.error || 'Could not add user');
+          showToast(data.error || 'Could not add user');
+          return;
         }
 
         const remote = data.thread;
@@ -6630,14 +6767,24 @@
         }
         chatState.activeId = thread.id;
         saveChatState();
+        closeAddUserModal();
+        document.getElementById('chatsHubView')?.classList.add('mobile-chat-open');
         renderChatSidebar();
         renderActiveChat();
-        await loadMessagesForThread(thread);
-        subscribeToChatRealtime();
-        closeAddUserModal();
         showToast(`Added ${displayName}! You can now chat in real time.`);
+
+        // Load history & subscribe in the background so UI never freezes
+        loadMessagesForThread(thread).catch(() => {});
+        try { subscribeToChatRealtime(); } catch {}
       } catch (err) {
-        showToast(err.message || 'Could not add user');
+        if (err && err.name === 'AbortError') {
+          showToast('Request timed out — check your internet connection or Vercel logs.');
+        } else {
+          showToast(err?.message || 'Could not add user');
+        }
+      } finally {
+        clearTimeout(timeoutId);
+        if (btn) { btn.disabled = false; btn.textContent = 'Add User'; }
       }
     });
 
@@ -7490,8 +7637,15 @@ Click to join video conference`;
     const hostControlsBtn = document.getElementById('hostControlsBtn');
     const hostControlsMenu = document.getElementById('hostControlsMenu');
 
+    function ensureMenuInBody(menuEl) {
+      if (menuEl && menuEl.parentElement !== document.body && window.innerWidth <= 768) {
+        document.body.appendChild(menuEl);
+      }
+    }
+
     moreToolsBtn?.addEventListener('click', (e) => {
       e.stopPropagation();
+      ensureMenuInBody(moreToolsMenu);
       moreToolsMenu?.classList.toggle('open');
       hostControlsMenu?.classList.remove('open');
       reactionPopover?.classList.remove('open');
@@ -7500,6 +7654,7 @@ Click to join video conference`;
 
     hostControlsBtn?.addEventListener('click', (e) => {
       e.stopPropagation();
+      ensureMenuInBody(hostControlsMenu);
       hostControlsMenu?.classList.toggle('open');
       moreToolsMenu?.classList.remove('open');
       reactionPopover?.classList.remove('open');
@@ -7619,6 +7774,73 @@ Click to join video conference`;
       document.getElementById('dialInEmailInput')?.focus();
     });
 
+
+    // ================= v1.9.0: CHAT POPUP (Bottom-Right) & CALL POPUP (Center) =================
+    let activePopupThreadId = null;
+    let activeIncomingCallRoom = '';
+    let cmpAutoHideTimer = null;
+
+    function showChatMessagePopup(senderName, text, threadId) {
+      activePopupThreadId = threadId;
+      const box = document.getElementById('chatMessagePopup');
+      const sEl = document.getElementById('cmpSender');
+      const tEl = document.getElementById('cmpText');
+      if (!box || !sEl || !tEl) return;
+      sEl.textContent = `💬 ${senderName || 'New message'}`;
+      tEl.textContent = text || '';
+      box.classList.remove('hidden');
+      clearTimeout(cmpAutoHideTimer);
+      cmpAutoHideTimer = setTimeout(() => box.classList.add('hidden'), 9000);
+    }
+
+    function showIncomingCallPopup(callerName, roomCode) {
+      activeIncomingCallRoom = roomCode;
+      const modal = document.getElementById('incomingCallModal');
+      const cEl = document.getElementById('icmCaller');
+      const sEl = document.getElementById('icmSub');
+      if (!modal || !cEl || !sEl) return;
+      cEl.textContent = `${callerName || 'Someone'} is calling...`;
+      sEl.textContent = `Room: ${roomCode}`;
+      modal.classList.remove('hidden');
+    }
+
+    function hideChatMessagePopup() {
+      document.getElementById('chatMessagePopup')?.classList.add('hidden');
+      clearTimeout(cmpAutoHideTimer);
+    }
+
+    document.getElementById('cmpCloseBtn')?.addEventListener('click', hideChatMessagePopup);
+    document.getElementById('cmpDismissBtn')?.addEventListener('click', hideChatMessagePopup);
+    document.getElementById('cmpOpenBtn')?.addEventListener('click', () => {
+      hideChatMessagePopup();
+      if (activePopupThreadId) {
+        const t = chatState.threads.find((x) => x.id === activePopupThreadId);
+        if (t) {
+          chatState.activeId = t.id;
+          t.unread = 0;
+          saveChatState();
+          document.getElementById('navChatsBtn')?.click();
+          document.getElementById('chatsHubView')?.classList.add('mobile-chat-open');
+          renderChatSidebar();
+          renderActiveChat();
+          loadMessagesForThread(t);
+        }
+      }
+    });
+
+    document.getElementById('icmDeclineBtn')?.addEventListener('click', () => {
+      document.getElementById('incomingCallModal')?.classList.add('hidden');
+      activeIncomingCallRoom = '';
+    });
+    document.getElementById('icmAcceptBtn')?.addEventListener('click', () => {
+      document.getElementById('incomingCallModal')?.classList.add('hidden');
+      if (activeIncomingCallRoom) {
+        const target = activeIncomingCallRoom;
+        activeIncomingCallRoom = '';
+        joinRoom(target);
+      }
+    });
+
     // Init
     window.addEventListener('DOMContentLoaded', () => {
       const savedEmail = localStorage.getItem('teams_saved_email');
@@ -7687,6 +7909,33 @@ Click to join video conference`;
         </div>
       </div>
     </div>
+
+
+  <!-- Bottom-Right New Chat Message Popup -->
+  <div id="chatMessagePopup" class="hidden">
+    <div class="cmp-head">
+      <div class="cmp-title" id="cmpSender">New message</div>
+      <button type="button" class="ctrl-btn" id="cmpCloseBtn" style="padding:2px 7px;font-size:11px;">✕</button>
+    </div>
+    <div class="cmp-body" id="cmpText"></div>
+    <div class="cmp-actions">
+      <button type="button" class="btn-green" id="cmpOpenBtn" style="padding:7px 14px;font-size:12px;">Reply</button>
+      <button type="button" class="ctrl-btn" id="cmpDismissBtn" style="padding:7px 12px;font-size:12px;">Dismiss</button>
+    </div>
+  </div>
+
+  <!-- Center-Screen Incoming Call Popup -->
+  <div id="incomingCallModal" class="hidden">
+    <div class="icm-card">
+      <div class="icm-ring">📞</div>
+      <div class="icm-title" id="icmCaller">Incoming call</div>
+      <div class="icm-sub" id="icmSub">Someone is calling you to join a meeting.</div>
+      <div class="icm-actions">
+        <button type="button" class="icm-decline" id="icmDeclineBtn">Decline</button>
+        <button type="button" class="icm-accept" id="icmAcceptBtn">Join Call</button>
+      </div>
+    </div>
+  </div>
 
 </body>
 </html>
