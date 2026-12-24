@@ -1,5 +1,20 @@
 import { createClient } from '@supabase/supabase-js';
 
+async function findUserByEmailPaginated(supabase, targetEmail) {
+  let page = 1;
+  const perPage = 1000;
+  while (page <= 50) {
+    const { data, error } = await supabase.auth.admin.listUsers({ page, perPage });
+    if (error) throw error;
+    const users = data?.users || [];
+    const found = users.find((u) => (u.email || '').toLowerCase() === targetEmail);
+    if (found) return found;
+    if (users.length < perPage) break;
+    page++;
+  }
+  return null;
+}
+
 export default async function handler(req, res) {
   res.setHeader('Content-Type', 'application/json');
   res.setHeader('Cache-Control', 'no-store');
@@ -11,7 +26,6 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: 'Missing Supabase environment variables on server' });
   }
 
-  // Strict Bearer token extraction & verification
   const authHeader = req.headers.authorization || req.headers.Authorization || '';
   const match = /^Bearer\s+([A-Za-z0-9\-_.]+)$/.exec(authHeader.trim());
   const token = match ? match[1] : null;
@@ -33,11 +47,10 @@ export default async function handler(req, res) {
     const myEmail = (user.email || '').toLowerCase();
     const myName = user.user_metadata?.full_name || myEmail.split('@')[0];
 
-    // Helper: confirm signed-in user belongs to the target thread
     async function ensureMember(threadId) {
       const { data: thread, error } = await supabase
         .from('chat_threads')
-        .select('id, members')
+        .select('*')
         .eq('id', threadId)
         .maybeSingle();
       if (error || !thread) return { ok: false, status: 404, error: 'Chat thread not found' };
@@ -48,7 +61,6 @@ export default async function handler(req, res) {
       return { ok: true, thread };
     }
 
-    // 1. Create or return an existing 1:1 DM thread between two registered users
     if (action === 'create_dm' && req.method === 'POST') {
       const targetEmail = String(body.target_email || '').trim().toLowerCase();
       if (!targetEmail || !targetEmail.includes('@')) {
@@ -58,12 +70,7 @@ export default async function handler(req, res) {
         return res.status(400).json({ error: 'You cannot start a DM with yourself' });
       }
 
-      const { data: usersData, error: listErr } = await supabase.auth.admin.listUsers();
-      if (listErr) return res.status(500).json({ error: listErr.message });
-
-      const targetUser = (usersData?.users || []).find(
-        (u) => (u.email || '').toLowerCase() === targetEmail
-      );
+      const targetUser = await findUserByEmailPaginated(supabase, targetEmail);
       if (!targetUser) {
         return res.status(404).json({
           error: 'User does not exist',
@@ -72,8 +79,8 @@ export default async function handler(req, res) {
         });
       }
 
-      const members = [myEmail, targetEmail].sort();
-      const dmKey = `dm:${members.join('|')}`;
+      const fullMembers = [myEmail, targetEmail].sort();
+      const dmKey = `dm:${fullMembers.join('|')}`;
 
       const { data: existing } = await supabase
         .from('chat_threads')
@@ -82,8 +89,20 @@ export default async function handler(req, res) {
         .maybeSingle();
 
       if (existing) {
+        const currentMembers = (existing.members || []).map((e) => String(e).toLowerCase());
+        let updatedThread = existing;
+        if (!currentMembers.includes(myEmail)) {
+          const restored = [...new Set([...currentMembers, myEmail])].sort();
+          const { data: saved } = await supabase
+            .from('chat_threads')
+            .update({ members: restored })
+            .eq('id', existing.id)
+            .select()
+            .single();
+          if (saved) updatedThread = saved;
+        }
         return res.status(200).json({
-          thread: existing,
+          thread: updatedThread,
           targetUser: {
             id: targetUser.id,
             email: targetEmail,
@@ -98,7 +117,7 @@ export default async function handler(req, res) {
           dm_key: dmKey,
           name: targetUser.user_metadata?.full_name || targetEmail.split('@')[0],
           type: 'dm',
-          members,
+          members: fullMembers,
         })
         .select()
         .single();
@@ -115,7 +134,28 @@ export default async function handler(req, res) {
       });
     }
 
-    // 2. List all cloud threads the signed-in user belongs to
+    if (action === 'create_group' && req.method === 'POST') {
+      const name = String(body.name || '').trim().slice(0, 100);
+      if (!name) return res.status(400).json({ error: 'Please enter a chat name' });
+      const extraEmails = Array.isArray(body.members)
+        ? body.members.map((e) => String(e).trim().toLowerCase()).filter((e) => e.includes('@'))
+        : [];
+      const members = [...new Set([myEmail, ...extraEmails])];
+
+      const { data: created, error: createErr } = await supabase
+        .from('chat_threads')
+        .insert({
+          name,
+          type: body.type === 'dm' ? 'dm' : 'group',
+          members,
+        })
+        .select()
+        .single();
+
+      if (createErr) return res.status(500).json({ error: createErr.message });
+      return res.status(201).json({ thread: created });
+    }
+
     if (action === 'list_threads') {
       const { data, error } = await supabase
         .from('chat_threads')
@@ -127,7 +167,6 @@ export default async function handler(req, res) {
       return res.status(200).json({ threads: data || [] });
     }
 
-    // 3. List messages in a thread (with membership authorization check)
     if (action === 'list_messages') {
       const threadId = String(req.query.thread_id || body.thread_id || '').trim();
       if (!threadId) return res.status(400).json({ error: 'Missing thread_id' });
@@ -145,9 +184,8 @@ export default async function handler(req, res) {
       return res.status(200).json({ messages: data || [] });
     }
 
-    // 4. Send a real message saved in Supabase (with membership authorization check)
     if (action === 'send_message' && req.method === 'POST') {
-      const { thread_id, text, file_data } = body;
+      const { id, thread_id, text, file_data } = body;
       if (!thread_id || (!text && !file_data)) {
         return res.status(400).json({ error: 'Missing thread_id or message content' });
       }
@@ -155,17 +193,22 @@ export default async function handler(req, res) {
       const check = await ensureMember(String(thread_id).trim());
       if (!check.ok) return res.status(check.status).json({ error: check.error });
 
+      const insertPayload = {
+        thread_id,
+        sender_id: user.id,
+        sender_email: myEmail,
+        sender_name: myName,
+        text: String(text || '').slice(0, 4000),
+        file_data: file_data || null,
+        reactions: {},
+      };
+      if (id && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(id))) {
+        insertPayload.id = String(id);
+      }
+
       const { data, error } = await supabase
         .from('chat_messages')
-        .insert({
-          thread_id,
-          sender_id: user.id,
-          sender_email: myEmail,
-          sender_name: myName,
-          text: String(text || '').slice(0, 4000),
-          file_data: file_data || null,
-          reactions: {},
-        })
+        .insert(insertPayload)
         .select()
         .single();
 
@@ -173,8 +216,91 @@ export default async function handler(req, res) {
       return res.status(201).json({ message: data });
     }
 
+    if (action === 'edit_message' && req.method === 'POST') {
+      const { thread_id, message_id, text } = body;
+      const cleanText = String(text || '').trim().slice(0, 4000);
+      if (!thread_id || !message_id || !cleanText) {
+        return res.status(400).json({ error: 'Missing thread_id, message_id, or text' });
+      }
+      const check = await ensureMember(String(thread_id).trim());
+      if (!check.ok) return res.status(check.status).json({ error: check.error });
 
-    // 5. Delete a single message (only sender or thread member)
+      const { data: msgRow } = await supabase
+        .from('chat_messages')
+        .select('id, sender_id, sender_email, reactions')
+        .eq('id', message_id)
+        .eq('thread_id', thread_id)
+        .maybeSingle();
+
+      if (!msgRow) return res.status(404).json({ error: 'Message not found' });
+      const isAuthor =
+        (msgRow.sender_id && msgRow.sender_id === user.id) ||
+        (msgRow.sender_email || '').toLowerCase() === myEmail;
+      if (!isAuthor) {
+        return res.status(403).json({ error: 'Forbidden: you can only edit your own messages' });
+      }
+
+      const nextReactions = { ...(msgRow.reactions || {}), _edited: true };
+      const { data: updated, error: updErr } = await supabase
+        .from('chat_messages')
+        .update({ text: cleanText, reactions: nextReactions })
+        .eq('id', message_id)
+        .select()
+        .single();
+
+      if (updErr) return res.status(500).json({ error: updErr.message });
+      return res.status(200).json({ ok: true, message: updated });
+    }
+
+    if (action === 'toggle_reaction' && req.method === 'POST') {
+      const { thread_id, message_id, emoji } = body;
+      const cleanEmoji = String(emoji || '').trim().slice(0, 12);
+      if (!thread_id || !message_id || !cleanEmoji || cleanEmoji === '_edited') {
+        return res.status(400).json({ error: 'Invalid reaction parameters' });
+      }
+      const check = await ensureMember(String(thread_id).trim());
+      if (!check.ok) return res.status(check.status).json({ error: check.error });
+
+      const { data: msgRow } = await supabase
+        .from('chat_messages')
+        .select('id, reactions')
+        .eq('id', message_id)
+        .eq('thread_id', thread_id)
+        .maybeSingle();
+
+      if (!msgRow) return res.status(404).json({ error: 'Message not found' });
+      const reactions = { ...(msgRow.reactions || {}) };
+      reactions[cleanEmoji] = (Number(reactions[cleanEmoji]) || 0) + 1;
+
+      const { data: updated, error: updErr } = await supabase
+        .from('chat_messages')
+        .update({ reactions })
+        .eq('id', message_id)
+        .select()
+        .single();
+
+      if (updErr) return res.status(500).json({ error: updErr.message });
+      return res.status(200).json({ ok: true, message: updated });
+    }
+
+    if (action === 'pin_message' && req.method === 'POST') {
+      const { thread_id, message_id } = body;
+      if (!thread_id) return res.status(400).json({ error: 'Missing thread_id' });
+      const check = await ensureMember(String(thread_id).trim());
+      if (!check.ok) return res.status(check.status).json({ error: check.error });
+
+      const pinVal = message_id && /^[0-9a-f-]{36}$/i.test(String(message_id)) ? String(message_id) : null;
+      const { data: updated, error: updErr } = await supabase
+        .from('chat_threads')
+        .update({ pinned_message_id: pinVal })
+        .eq('id', thread_id)
+        .select()
+        .single();
+
+      if (updErr) return res.status(500).json({ error: updErr.message });
+      return res.status(200).json({ ok: true, thread: updated });
+    }
+
     if (action === 'delete_message' && req.method === 'POST') {
       const { thread_id, message_id } = body;
       if (!thread_id || !message_id) {
@@ -182,6 +308,21 @@ export default async function handler(req, res) {
       }
       const check = await ensureMember(String(thread_id).trim());
       if (!check.ok) return res.status(check.status).json({ error: check.error });
+
+      const { data: msgRow } = await supabase
+        .from('chat_messages')
+        .select('id, sender_id, sender_email')
+        .eq('id', message_id)
+        .eq('thread_id', thread_id)
+        .maybeSingle();
+
+      if (!msgRow) return res.status(404).json({ error: 'Message not found' });
+      const isAuthor =
+        (msgRow.sender_id && msgRow.sender_id === user.id) ||
+        (msgRow.sender_email || '').toLowerCase() === myEmail;
+      if (!isAuthor) {
+        return res.status(403).json({ error: 'Forbidden: you can only delete your own messages' });
+      }
 
       const { error } = await supabase
         .from('chat_messages')
@@ -193,7 +334,6 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true, deleted_message_id: message_id });
     }
 
-    // 6. Delete an entire chat thread / conversation with a user
     if (action === 'delete_thread' && req.method === 'POST') {
       const threadId = String(body.thread_id || req.query.thread_id || '').trim();
       if (!threadId) return res.status(400).json({ error: 'Missing thread_id' });
@@ -201,7 +341,19 @@ export default async function handler(req, res) {
       const check = await ensureMember(threadId);
       if (!check.ok) return res.status(check.status).json({ error: check.error });
 
-      // Delete messages first, then the thread itself
+      const remaining = (check.thread.members || [])
+        .map((m) => String(m).toLowerCase())
+        .filter((m) => m !== myEmail);
+
+      if (remaining.length > 0) {
+        const { error: updErr } = await supabase
+          .from('chat_threads')
+          .update({ members: remaining })
+          .eq('id', threadId);
+        if (updErr) return res.status(500).json({ error: updErr.message });
+        return res.status(200).json({ ok: true, left_thread_id: threadId });
+      }
+
       await supabase.from('chat_messages').delete().eq('thread_id', threadId);
       const { error: thrErr } = await supabase
         .from('chat_threads')

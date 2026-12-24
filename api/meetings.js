@@ -1,6 +1,21 @@
 import crypto from 'crypto';
 import { createClient } from '@supabase/supabase-js';
 
+async function findUserByEmailPaginated(supabase, targetEmail) {
+  let page = 1;
+  const perPage = 1000;
+  while (page <= 50) {
+    const { data, error } = await supabase.auth.admin.listUsers({ page, perPage });
+    if (error) throw error;
+    const users = data?.users || [];
+    const found = users.find((u) => (u.email || '').toLowerCase() === targetEmail);
+    if (found) return found;
+    if (users.length < perPage) break;
+    page++;
+  }
+  return null;
+}
+
 export default async function handler(req, res) {
   res.setHeader('Content-Type', 'application/json');
   res.setHeader('Cache-Control', 'no-store');
@@ -16,23 +31,22 @@ export default async function handler(req, res) {
   const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : null;
   if (!token) return res.status(401).json({ error: 'Missing Authorization token' });
 
-  const supabase = createClient(supabaseUrl, serviceKey);
+  const supabase = createClient(supabaseUrl, serviceKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
   const { data: { user }, error: authErr } = await supabase.auth.getUser(token);
   if (authErr || !user) return res.status(401).json({ error: 'Invalid session' });
 
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
     const action = req.query.action || body.action;
+    const myEmail = (user.email || '').toLowerCase();
 
-    // 1. Lookup registered user by email
     if (action === 'lookup_user') {
       const email = String(req.query.email || body.email || '').trim().toLowerCase();
       if (!email) return res.status(400).json({ error: 'Missing email' });
 
-      const { data, error } = await supabase.auth.admin.listUsers();
-      if (error) return res.status(500).json({ error: error.message });
-
-      const match = (data?.users || []).find((u) => (u.email || '').toLowerCase() === email);
+      const match = await findUserByEmailPaginated(supabase, email);
       if (!match) return res.status(404).json({ error: 'No registered user found with that email' });
 
       return res.status(200).json({
@@ -45,25 +59,23 @@ export default async function handler(req, res) {
       });
     }
 
-    // 2. List meetings visible to BOTH inviter (host_email) and invitees
     if (action === 'list') {
-      const userEmail = (user.email || '').toLowerCase();
       const { data, error } = await supabase
         .from('meetings')
-        .select('*')
+        .select('id, title, description, room_code, start_time, host_id, host_email, invitees, reminder_sent, created_at')
+        .neq('description', '[INSTANT]')
         .order('start_time', { ascending: true });
 
       if (error) return res.status(500).json({ error: error.message });
 
       const visible = (data || []).filter((m) => {
-        const isHost = (m.host_email || '').toLowerCase() === userEmail;
-        const isInvitee = Array.isArray(m.invitees) && m.invitees.some((e) => e.toLowerCase() === userEmail);
+        const isHost = m.host_id === user.id || (m.host_email || '').toLowerCase() === myEmail;
+        const isInvitee = Array.isArray(m.invitees) && m.invitees.some((e) => String(e).toLowerCase() === myEmail);
         return isHost || isInvitee;
       });
       return res.status(200).json({ meetings: visible });
     }
 
-    // 3. Create a meeting and store invitees
     if (action === 'create' && req.method === 'POST') {
       const { title, description, room_code, start_time, invitees } = body;
       if (!title || !room_code || !start_time) {
@@ -73,43 +85,53 @@ export default async function handler(req, res) {
       const cleanInvitees = Array.isArray(invitees)
         ? [...new Set(invitees.map((e) => String(e).trim().toLowerCase()).filter(Boolean))]
         : [];
+      const safeDesc = description === '[INSTANT]' ? '' : (description || '');
 
       const { data, error } = await supabase
         .from('meetings')
         .insert({
-          title,
-          description: description || '',
-          room_code,
+          title: String(title).slice(0, 200),
+          description: String(safeDesc).slice(0, 2000),
+          room_code: String(room_code).slice(0, 120),
           start_time,
           host_id: user.id,
-          host_email: (user.email || '').toLowerCase(),
+          host_email: myEmail,
           invitees: cleanInvitees,
           reminder_sent: false,
         })
-        .select()
+        .select('id, title, description, room_code, start_time, host_id, host_email, invitees, reminder_sent, created_at')
         .single();
 
       if (error) return res.status(500).json({ error: error.message });
       return res.status(201).json({ meeting: data });
     }
 
-
-    // 4. Set or clear a server-side 4-digit Meeting PIN (stored as SHA-256 hash)
     if (action === 'set_pin' && req.method === 'POST') {
       const { room_code, pin } = body;
       if (!room_code) return res.status(400).json({ error: 'Missing room_code' });
-      const cleanPin = String(pin || '').replace(/\D/g, '').slice(0, 4);
+      const rawPin = String(pin || '').trim();
+      const cleanPin = rawPin.replace(/\D/g, '');
+      if (rawPin && cleanPin.length !== 4) {
+        return res.status(400).json({ error: 'PIN must be exactly 4 digits' });
+      }
       const pinHash = cleanPin.length === 4
         ? crypto.createHash('sha256').update(cleanPin).digest('hex')
         : null;
 
       const { data: existing } = await supabase
         .from('meetings')
-        .select('id, host_id')
+        .select('id, host_id, host_email')
         .eq('room_code', room_code)
         .maybeSingle();
 
       if (existing) {
+        const isOwner =
+          (existing.host_id && existing.host_id === user.id) ||
+          (!existing.host_id && (existing.host_email || '').toLowerCase() === myEmail);
+        if (!isOwner) {
+          return res.status(403).json({ error: 'Forbidden: only the meeting host can change or remove the PIN' });
+        }
+
         const { error: updErr } = await supabase
           .from('meetings')
           .update({ pin_hash: pinHash })
@@ -119,13 +141,15 @@ export default async function handler(req, res) {
         const { error: insErr } = await supabase
           .from('meetings')
           .insert({
-            title: room_code,
-            room_code,
+            title: String(room_code).slice(0, 120),
+            description: '[INSTANT]',
+            room_code: String(room_code).slice(0, 120),
             start_time: new Date().toISOString(),
             host_id: user.id,
-            host_email: (user.email || '').toLowerCase(),
+            host_email: myEmail,
             invitees: [],
             pin_hash: pinHash,
+            reminder_sent: true,
           });
         if (insErr) return res.status(500).json({ error: insErr.message });
       }

@@ -4648,12 +4648,93 @@
     </div>
   </div>
 
+
+    <!-- Add User & Invite Unregistered User Modal -->
+    <div id="addUserModal" class="teams-modal-backdrop hidden">
+      <div class="teams-modal">
+        <div class="teams-modal-head">
+          <h3 style="display:flex;align-items:center;gap:8px;"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg> Add User by Email</h3>
+          <button type="button" class="ctrl-btn" id="closeAddUserModalBtn" style="padding:4px 8px;">✕</button>
+        </div>
+        <div id="addUserInputStep">
+          <p style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">
+            Enter the email address of the person you want to chat with.
+          </p>
+          <input id="addUserEmailInput" class="auth-input" type="email" inputmode="email" placeholder="name@company.com" style="margin-bottom:12px;" />
+          <div class="invite-actions-row">
+            <button type="button" class="ctrl-btn" id="cancelAddUserModalBtn">Cancel</button>
+            <button type="button" class="btn-green" id="submitAddUserBtn" style="width:auto;padding:10px 18px;">Add User</button>
+          </div>
+        </div>
+        <div id="addUserNotFoundStep" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+          <p style="font-size:13.5px;color:#fecaca;font-weight:600;">
+            ⚠️ User doesn't exist
+          </p>
+          <p style="font-size:12.5px;color:var(--muted);">
+            <strong id="notFoundEmailText" style="color:var(--text);"></strong> is not registered with Teams yet. Click <strong>Invite User</strong> below to share the registration link.
+          </p>
+          <button type="button" class="btn-green" id="inviteUserBtn"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg> Invite User</button>
+          <div id="inviteLinkResult" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
+            <span style="font-size:11.5px;color:var(--muted);">Share this registration link with them:</span>
+            <div class="invite-link-box" id="inviteLinkUrlText"></div>
+            <div class="invite-actions-row">
+              <button type="button" class="btn-outline-green" id="copyInviteRegisterLinkBtn"><svg class="ui-icon xs" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy Link</button>
+              <a id="mailtoInviteBtn" class="btn-outline-green" style="text-decoration:none;" href="#"><svg class="ui-icon xs" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg> Open Email</a>
+            </div>
+          </div>
+          <div class="invite-actions-row">
+            <button type="button" class="ctrl-btn" id="tryAnotherEmailBtn">← Try another email</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+  <!-- Bottom-Right New Chat Message Popup -->
+  <div id="chatMessagePopup" class="hidden">
+    <div class="cmp-head">
+      <div class="cmp-title" id="cmpSender">New message</div>
+      <button type="button" class="ctrl-btn" id="cmpCloseBtn" style="padding:2px 7px;font-size:11px;">✕</button>
+    </div>
+    <div class="cmp-body" id="cmpText"></div>
+    <div class="cmp-actions">
+      <button type="button" class="btn-green" id="cmpOpenBtn" style="padding:7px 14px;font-size:12px;">Reply</button>
+      <button type="button" class="ctrl-btn" id="cmpDismissBtn" style="padding:7px 12px;font-size:12px;">Dismiss</button>
+    </div>
+  </div>
+
+  <!-- Center-Screen Incoming Call Popup -->
+  <div id="incomingCallModal" class="hidden">
+    <div class="icm-card">
+      <div class="icm-ring"><svg class="ui-icon xl" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div>
+      <div class="icm-title" id="icmCaller">Incoming call</div>
+      <div class="icm-sub" id="icmSub">Someone is calling you to join a meeting.</div>
+      <div class="icm-actions">
+        <button type="button" class="icm-decline" id="icmDeclineBtn">Decline</button>
+        <button type="button" class="icm-accept" id="icmAcceptBtn">Join Call</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Hold-to-React Floating Emoji Bar -->
+  <div id="holdReactionMenu" class="hidden">
+    <button type="button" data-emoji="👍">👍</button>
+    <button type="button" data-emoji="❤️">❤️</button>
+    <button type="button" data-emoji="😂">😂</button>
+    <button type="button" data-emoji="😮">😮</button>
+    <button type="button" data-emoji="😢">😢</button>
+    <button type="button" data-emoji="🙏">🙏</button>
+    <button type="button" data-emoji="🔥">🔥</button>
+  </div>
+
+
   <script>
     // =========================================================
     // 0. SUPABASE CONFIG — Replace with your project values
     // =========================================================
-    const SUPABASE_URL = 'https://tpxtqmmoowrvmjwdholh.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_OVoMNrw4ud15fkpbbVRsaQ_3Z8MpPwM';
+    const SUPABASE_URL = 'YOUR_SUPABASE_URL';
+    const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
     let supabaseClient = null;
     try {
       if (window.supabase && /^https?:\/\//.test(SUPABASE_URL)) {
@@ -4744,18 +4825,31 @@
       }
     }
 
-    function resetMeetingState() {
+    function resetMeetingState(preserveBreakouts = false) {
       raisedHands.clear();
       participantAvatars.clear();
       unreadChat = 0;
       handRaised = false;
       screenEnabled = false;
+      roomLocked = false;
       transcriptEntries = [];
       stopBgCanvasLoop();
       lkProcessorAttached = false;
       lkBgProcessor = null;
       stopRecording(true);
       stopTranscription();
+
+      try {
+        meetingPolls = [];
+        attendanceLog.clear();
+        waitingRoomEnabled = false;
+        captionsEnabled = false;
+        annotateEnabled = false;
+        if (!preserveBreakouts) {
+          mainMeetingRoomName = '';
+          activeBreakouts = [];
+        }
+      } catch {}
 
       const badge = document.getElementById('chatBadge');
       if (badge) { badge.textContent = '0'; badge.classList.remove('show'); }
@@ -4765,6 +4859,20 @@
       if (handBtn) { handBtn.classList.remove('active'); handBtn.textContent = '✋ Hand'; }
       const screenBtn = document.getElementById('toggleScreenBtn');
       if (screenBtn) { screenBtn.classList.remove('active'); screenBtn.textContent = '🖥️ Share'; }
+      const lockBtn = document.getElementById('lockRoomBtn');
+      if (lockBtn) { lockBtn.classList.remove('active'); lockBtn.textContent = '🔒 Lock Room'; }
+      const wrBtn = document.getElementById('waitingRoomToggleBtn');
+      if (wrBtn) { wrBtn.classList.remove('active'); wrBtn.textContent = '🚪 Waiting Room'; }
+      const ccBtn = document.getElementById('toggleCaptionsBtn');
+      if (ccBtn) { ccBtn.classList.remove('active'); }
+      const annBtn = document.getElementById('toggleAnnotateBtn');
+      if (annBtn) { annBtn.classList.remove('active'); }
+      document.getElementById('liveCaptionsBar')?.classList.add('hidden');
+      document.getElementById('waitingRoomBanner')?.classList.add('hidden');
+      const wrList = document.getElementById('waitingRoomList');
+      if (wrList) wrList.innerHTML = '';
+      document.getElementById('screenAnnotateCanvas')?.remove();
+
       updateScreenShareLayout();
       const tLines = document.getElementById('transcriptLines');
       if (tLines) tLines.innerHTML = '<span class="recent-empty" id="transcriptEmptyHint">Click "Transcribe" in the bottom bar to start live speech-to-text transcription.</span>';
@@ -4924,6 +5032,32 @@
 
     function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function getSafeAttachmentUrl(rawUrl, kind = 'any') {
+      const s = String(rawUrl || '').trim();
+      const m = /^data:([a-z0-9.+-]+\/[a-z0-9.+-]+)(;[a-z0-9\-=]+)*;base64,[A-Za-z0-9+/=\s]+$/i.exec(s);
+      if (!m) return '';
+      const mime = m[1].toLowerCase();
+      const blocked = [
+        'text/html', 'application/xhtml+xml', 'image/svg+xml',
+        'text/javascript', 'application/javascript', 'text/xml', 'application/xml',
+      ];
+      if (blocked.includes(mime)) return '';
+      if (kind === 'image' && !/^image\/(png|jpe?g|gif|webp|bmp)$/.test(mime)) return '';
+      if (kind === 'audio' && !/^audio\/(webm|ogg|mp4|mpeg|wav|x-m4a)$/.test(mime)) return '';
+      return s;
+    }
+
+    function generateUuidV4() {
+      if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+        return window.crypto.randomUUID();
+      }
+      return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+        const r = (Math.random() * 16) | 0;
+        const v = c === 'x' ? r : (r & 0x3) | 0x8;
+        return v.toString(16);
+      });
     }
 
     function generateRoomSlug(title) {
@@ -5374,6 +5508,10 @@
     }
 
     async function toggleTranscription() {
+      if (isGuestMode) {
+        showToast('Sign in with an account to use AI live transcription');
+        return;
+      }
       if (isTranscribing) {
         stopTranscription();
         return;
@@ -5858,17 +5996,28 @@
         const livekitUrl = data.url || data.wsUrl || data.livekitUrl;
         if (!livekitUrl || !data.token) throw new Error('Backend did not return LiveKit URL or token');
 
+        if (room) {
+          try { await room.disconnect(); } catch {}
+          room = null;
+          window.room = null;
+        }
+        const keepBreakouts = Boolean(
+          mainMeetingRoomName &&
+          (roomName === mainMeetingRoomName || roomName.startsWith(`${mainMeetingRoomName}-br-`))
+        );
+
         const { Room, RoomEvent, Track } = window.LivekitClient;
         room = new Room({ adaptiveStream: true, dynacast: true });
         window.room = room;
         currentRoomName = roomName;
+        if (data.name) currentUserName = data.name;
 
         const badge = document.getElementById('roomCodeBadge');
         if (badge) { badge.dataset.room = roomName; badge.textContent = roomName; }
 
         document.getElementById('videoGrid').innerHTML = '';
         document.getElementById('remoteAudioContainer').innerHTML = '';
-        resetMeetingState();
+        resetMeetingState(keepBreakouts);
 
         room.on(RoomEvent.LocalTrackPublished, (pub) => {
           if (pub.track?.kind !== Track.Kind.Video) return;
@@ -6021,6 +6170,16 @@
               drawWbLine(msg.from, msg.to, msg.color, msg.size);
             } else if (msg.type === 'wb_clear' && wbCtx) {
               wbCtx.clearRect(0, 0, wbCanvas.width, wbCanvas.height);
+            } else if (msg.type === 'waiting_request' && participant?.identity && data.isHost) {
+              showWaitingRoomRequest(participant.identity, msg.name || sender);
+            } else if (msg.type === 'waiting_admitted') {
+              safeEnableMedia(room, micEnabled, camEnabled).then((ms) => {
+                micEnabled = ms.mic;
+                camEnabled = ms.cam;
+                document.getElementById(`tile-${room.localParticipant.identity}`)?.classList.toggle('cam-off', !camEnabled);
+                updateParticipantMicUI(room.localParticipant.identity, !micEnabled);
+              });
+              showToast('The host admitted you to the meeting!');
             }
           } catch {}
         });
@@ -6037,11 +6196,20 @@
         getOrCreateTile(room.localParticipant.identity, currentUserName, true);
         room.remoteParticipants.forEach((p) => getOrCreateTile(p.identity, p.name || 'Guest', false));
 
-        const mediaState = await safeEnableMedia(room, micEnabled, camEnabled);
-        micEnabled = mediaState.mic;
-        camEnabled = mediaState.cam;
-        document.getElementById(`tile-${room.localParticipant.identity}`)?.classList.toggle('cam-off', !camEnabled);
-        updateParticipantMicUI(room.localParticipant.identity, !micEnabled);
+        if (data.waiting) {
+          micEnabled = false;
+          camEnabled = false;
+          document.getElementById(`tile-${room.localParticipant.identity}`)?.classList.add('cam-off');
+          updateParticipantMicUI(room.localParticipant.identity, true);
+          await sendDataPayload({ type: 'waiting_request', name: currentUserName });
+          showToast('In waiting room — waiting for host approval...');
+        } else {
+          const mediaState = await safeEnableMedia(room, micEnabled, camEnabled);
+          micEnabled = mediaState.mic;
+          camEnabled = mediaState.cam;
+          document.getElementById(`tile-${room.localParticipant.identity}`)?.classList.toggle('cam-off', !camEnabled);
+          updateParticipantMicUI(room.localParticipant.identity, !micEnabled);
+        }
 
         await sendDataPayload({ type: 'profile', avatarUrl: getMyAvatarData(), name: currentUserName });
         await sendDataPayload({ type: 'profile_request' });
@@ -6085,6 +6253,16 @@
         const livekitUrl = data.url || data.wsUrl || data.livekitUrl;
         if (!livekitUrl || !data.token) throw new Error('Backend did not return LiveKit URL or token');
 
+        if (room) {
+          try { await room.disconnect(); } catch {}
+          room = null;
+          window.room = null;
+        }
+        const keepGuestBreakouts = Boolean(
+          mainMeetingRoomName &&
+          (roomName === mainMeetingRoomName || roomName.startsWith(`${mainMeetingRoomName}-br-`))
+        );
+
         const { Room, RoomEvent, Track } = window.LivekitClient;
         room = new Room({ adaptiveStream: true, dynacast: true });
         window.room = room;
@@ -6095,7 +6273,7 @@
 
         document.getElementById('videoGrid').innerHTML = '';
         document.getElementById('remoteAudioContainer').innerHTML = '';
-        resetMeetingState();
+        resetMeetingState(keepGuestBreakouts);
 
         // Hide host-only controls & Meeting Chat for guests (guests cannot access chat)
         document.getElementById('muteAllBtn')?.classList.add('hidden');
@@ -6216,7 +6394,40 @@
               if (circle) renderAvatarInto(circle, sender, msg.avatarUrl);
             } else if (msg.type === 'profile_request') {
               sendDataPayload({ type: 'profile', avatarUrl: getMyAvatarData(), name: guestName });
-            } else if (msg.type === 'transcript' && msg.entry) addTranscriptEntry(msg.entry);
+            } else if (msg.type === 'transcript' && msg.entry) {
+              addTranscriptEntry(msg.entry);
+              showCaptionLine(msg.entry.speaker, msg.entry.text);
+            } else if (msg.type === 'breakout_open' && Array.isArray(msg.rooms)) {
+              mainMeetingRoomName = msg.mainRoom || currentRoomName;
+              activeBreakouts = msg.rooms;
+              renderBreakouts();
+              showToast('Host opened Breakout Rooms! Click More -> Breakout Rooms to join.');
+            } else if (msg.type === 'breakout_close' && msg.mainRoom) {
+              activeBreakouts = [];
+              renderBreakouts();
+              if (currentRoomName !== msg.mainRoom) joinRoomAsGuest(msg.mainRoom, guestName);
+            } else if (msg.type === 'ann_draw') {
+              drawAnnLine(msg.from, msg.to, msg.color, msg.size);
+            } else if (msg.type === 'poll_create' && msg.poll) {
+              meetingPolls.unshift(msg.poll);
+              renderPolls();
+              showToast(`New poll: ${msg.poll.question}`);
+            } else if (msg.type === 'poll_vote') {
+              const p = meetingPolls.find((x) => x.id === msg.pollId);
+              if (p && p.options[msg.optionIndex]) { p.options[msg.optionIndex].votes++; renderPolls(); }
+            } else if (msg.type === 'wb_draw') {
+              drawWbLine(msg.from, msg.to, msg.color, msg.size);
+            } else if (msg.type === 'wb_clear' && wbCtx) {
+              wbCtx.clearRect(0, 0, wbCanvas.width, wbCanvas.height);
+            } else if (msg.type === 'waiting_admitted') {
+              safeEnableMedia(room, true, true).then((ms) => {
+                micEnabled = ms.mic;
+                camEnabled = ms.cam;
+                document.getElementById(`tile-${room.localParticipant.identity}`)?.classList.toggle('cam-off', !camEnabled);
+                updateParticipantMicUI(room.localParticipant.identity, !micEnabled);
+              });
+              showToast('The host admitted you to the meeting!');
+            }
           } catch {}
         });
         room.on(RoomEvent.Disconnected, () => {
@@ -6230,11 +6441,20 @@
         getOrCreateTile(room.localParticipant.identity, guestName, true);
         room.remoteParticipants.forEach((p) => getOrCreateTile(p.identity, p.name || 'Guest', false));
 
-        const gMediaState = await safeEnableMedia(room, micEnabled, camEnabled);
-        micEnabled = gMediaState.mic;
-        camEnabled = gMediaState.cam;
-        document.getElementById(`tile-${room.localParticipant.identity}`)?.classList.toggle('cam-off', !camEnabled);
-        updateParticipantMicUI(room.localParticipant.identity, !micEnabled);
+        if (data.waiting) {
+          micEnabled = false;
+          camEnabled = false;
+          document.getElementById(`tile-${room.localParticipant.identity}`)?.classList.add('cam-off');
+          updateParticipantMicUI(room.localParticipant.identity, true);
+          await sendDataPayload({ type: 'waiting_request', name: guestName });
+          showToast('In waiting room — waiting for host approval...');
+        } else {
+          const gMediaState = await safeEnableMedia(room, micEnabled, camEnabled);
+          micEnabled = gMediaState.mic;
+          camEnabled = gMediaState.cam;
+          document.getElementById(`tile-${room.localParticipant.identity}`)?.classList.toggle('cam-off', !camEnabled);
+          updateParticipantMicUI(room.localParticipant.identity, !micEnabled);
+        }
 
         await sendDataPayload({ type: 'profile', avatarUrl: getMyAvatarData(), name: guestName });
         await sendDataPayload({ type: 'profile_request' });
@@ -6260,24 +6480,30 @@
 
     // ================= 3. MEETING CONTROLS =================
     document.getElementById('toggleMicBtn')?.addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
       if (!room?.localParticipant) return;
       micEnabled = !micEnabled;
       await room.localParticipant.setMicrophoneEnabled(micEnabled);
-      e.currentTarget.classList.toggle('active', !micEnabled);
-      e.currentTarget.textContent = micEnabled ? '🎤 Mic' : '🔇 Muted';
+      if (btn) {
+        btn.classList.toggle('active', !micEnabled);
+        btn.textContent = micEnabled ? '🎤 Mic' : '🔇 Muted';
+      }
       updateParticipantMicUI(room.localParticipant.identity, !micEnabled);
       refreshParticipantsList();
     });
 
     document.getElementById('toggleCamBtn')?.addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
       if (!room?.localParticipant) return;
       camEnabled = !camEnabled;
       await room.localParticipant.setCameraEnabled(camEnabled);
       document.getElementById(`tile-${room.localParticipant.identity}`)?.classList.toggle('cam-off', !camEnabled);
       if (camEnabled && selectedBgMode !== 'none') applyBackgroundEffect(selectedBgMode);
       if (!camEnabled) stopBgCanvasLoop();
-      e.currentTarget.classList.toggle('active', !camEnabled);
-      e.currentTarget.textContent = camEnabled ? '📷 Cam' : '🚫 Cam Off';
+      if (btn) {
+        btn.classList.toggle('active', !camEnabled);
+        btn.textContent = camEnabled ? '📷 Cam' : '🚫 Cam Off';
+      }
     });
 
     document.getElementById('toggleScreenBtn')?.addEventListener('click', async (e) => {
@@ -6354,9 +6580,12 @@
     });
 
     document.getElementById('raiseHandBtn')?.addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
       handRaised = !handRaised;
-      e.currentTarget.classList.toggle('active', handRaised);
-      e.currentTarget.textContent = handRaised ? '✋ Lower' : '✋ Hand';
+      if (btn) {
+        btn.classList.toggle('active', handRaised);
+        btn.textContent = handRaised ? '✋ Lower' : '✋ Hand';
+      }
       if (room?.localParticipant) {
         const id = room.localParticipant.identity;
         document.getElementById(`tile-${id}`)?.classList.toggle('hand-raised', handRaised);
@@ -6473,12 +6702,16 @@
     });
 
     document.getElementById('lockRoomBtn')?.addEventListener('click', async (e) => {
-      roomLocked = !roomLocked;
-      const result = await callHostAction('lock_room', { locked: roomLocked });
+      const btn = e.currentTarget;
+      const nextLocked = !roomLocked;
+      const result = await callHostAction('lock_room', { locked: nextLocked });
       if (result?.ok) {
-        e.currentTarget.classList.toggle('active', roomLocked);
-        e.currentTarget.textContent = roomLocked ? '🔓 Unlock' : '🔒 Lock';
-        showToast(roomLocked ? 'Room locked' : 'Room unlocked');
+        roomLocked = nextLocked;
+        if (btn) {
+          btn.classList.toggle('active', roomLocked);
+          btn.textContent = roomLocked ? '🔓 Unlock Room' : '🔒 Lock Room';
+        }
+        showToast(roomLocked ? 'Room locked — new participants cannot join' : 'Room unlocked');
       }
     });
 
@@ -6522,8 +6755,88 @@
     let selectedForForward = new Set();
     let chatRealtimeChannel = null;
 
+    const CHAT_PREFS_KEY = 'teams_chat_prefs_v5';
+    function loadChatUiPrefs() {
+      try {
+        return JSON.parse(localStorage.getItem(CHAT_PREFS_KEY) || '{}') || {};
+      } catch {
+        return {};
+      }
+    }
+    function saveChatUiPrefs(prefs) {
+      try { localStorage.setItem(CHAT_PREFS_KEY, JSON.stringify(prefs)); } catch {}
+    }
+    // Restore compact view preference on startup
+    chatState.compact = Boolean(loadChatUiPrefs().compact);
+
+    function persistThreadFlag(threadId, field, val) {
+      const prefs = loadChatUiPrefs();
+      prefs.threads = prefs.threads || {};
+      prefs.threads[threadId] = { ...(prefs.threads[threadId] || {}), [field]: Boolean(val) };
+      saveChatUiPrefs(prefs);
+    }
+
+    function persistMsgReminder(msgId, val) {
+      const prefs = loadChatUiPrefs();
+      prefs.reminders = prefs.reminders || {};
+      if (val) prefs.reminders[msgId] = val;
+      else delete prefs.reminders[msgId];
+      saveChatUiPrefs(prefs);
+    }
+
+    function applyThreadPrefs(threadObj) {
+      const tPrefs = loadChatUiPrefs().threads?.[threadObj.id];
+      if (tPrefs) {
+        threadObj.muted = Boolean(tPrefs.muted);
+        threadObj.archived = Boolean(tPrefs.archived);
+        threadObj.blocked = Boolean(tPrefs.blocked);
+      }
+    }
+
+    async function callChatApi(payload) {
+      const token = await getFreshBearerToken();
+      if (!token) throw new Error('Session expired — please sign in again.');
+      const res = await fetch('/api/chats', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
+        },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Chat request failed');
+      return data;
+    }
+
+    async function persistChatReaction(thread, msgObj, emoji) {
+      if (!thread || !msgObj || !emoji) return;
+      msgObj.reactions = msgObj.reactions || {};
+      msgObj.reactions[emoji] = (Number(msgObj.reactions[emoji]) || 0) + 1;
+      renderActiveChat();
+      if (thread.isCloud && !String(msgObj.id).startsWith('tmp-')) {
+        try {
+          const data = await callChatApi({
+            action: 'toggle_reaction',
+            thread_id: thread.id,
+            message_id: msgObj.id,
+            emoji,
+          });
+          if (data?.message?.reactions) {
+            msgObj.reactions = data.message.reactions;
+            renderActiveChat();
+          }
+        } catch (err) {
+          showToast(err.message || 'Could not save reaction');
+        }
+      }
+    }
+
     function saveChatState() {
-      // Pure Supabase Realtime mode: no localStorage persistence for chat data.
+      // Messages & threads live in Supabase; save UI density preference locally.
+      const prefs = loadChatUiPrefs();
+      prefs.compact = Boolean(chatState.compact);
+      saveChatUiPrefs(prefs);
     }
 
     function applyEmojiShortcodes(text) {
@@ -6559,6 +6872,7 @@
     function toggleMuteThread(thread) {
       if (!thread) return;
       thread.muted = !thread.muted;
+      persistThreadFlag(thread.id, 'muted', thread.muted);
       renderChatSidebar();
       renderActiveChat();
       showToast(thread.muted ? `Muted ${thread.name}` : `Unmuted ${thread.name}`);
@@ -6567,6 +6881,7 @@
     function toggleArchiveThread(thread) {
       if (!thread) return;
       thread.archived = !thread.archived;
+      persistThreadFlag(thread.id, 'archived', thread.archived);
       renderChatSidebar();
       renderActiveChat();
       showToast(thread.archived ? `Archived ${thread.name}` : `Restored ${thread.name} from archive`);
@@ -6576,6 +6891,7 @@
       if (!thread) return;
       if (!thread.blocked && !confirm(`Block "${thread.name}"? You won't be able to send messages until you unblock them.`)) return;
       thread.blocked = !thread.blocked;
+      persistThreadFlag(thread.id, 'blocked', thread.blocked);
       renderChatSidebar();
       renderActiveChat();
       showToast(thread.blocked ? `Blocked ${thread.name}` : `Unblocked ${thread.name}`);
@@ -6744,9 +7060,12 @@
         if (pinnedMsg) {
           pinnedBanner.classList.remove('hidden');
           pinnedBanner.innerHTML = `<span>📌 <strong>Pinned:</strong> ${escapeHtml(pinnedMsg.text)}</span><button type="button" class="link-green" id="unpinMsgBtn" style="font-size:11px;">Unpin</button>`;
-          document.getElementById('unpinMsgBtn')?.addEventListener('click', () => {
+          document.getElementById('unpinMsgBtn')?.addEventListener('click', async () => {
             thread.pinnedMessageId = null;
             renderActiveChat();
+            if (thread.isCloud) {
+              try { await callChatApi({ action: 'pin_message', thread_id: thread.id, message_id: null }); } catch {}
+            }
           });
         } else {
           pinnedBanner.classList.add('hidden');
@@ -6759,12 +7078,15 @@
       filesArea.classList.toggle('hidden', activeSubTab !== 'files');
 
       const searchQ = (document.getElementById('inChatSearchInput')?.value || '').trim().toLowerCase();
+      const myEmailLower = (document.getElementById('userGreeting')?.textContent || '').trim().toLowerCase();
       msgArea.innerHTML = '';
 
       (thread.messages || [])
         .filter((m) => !searchQ || (m.text || '').toLowerCase().includes(searchQ) || (m.sender || '').toLowerCase().includes(searchQ))
         .forEach((m) => {
-          const isSelf = m.sender === 'You' || m.sender === currentUserName;
+          const isSelf = m.sender === 'You' ||
+            (m.sender_email && myEmailLower && m.sender_email.toLowerCase() === myEmailLower) ||
+            (!m.sender_email && m.sender === currentUserName);
           const wrap = document.createElement('div');
           wrap.className = `hub-msg-row${isSelf ? ' self' : ''}`;
 
@@ -6783,27 +7105,50 @@
                 ? '<span class="read-receipt" title="Sending...">⏳</span>'
                 : `<span class="read-receipt${m.read ? ' read' : ''}" title="${m.read ? 'Read' : 'Sent'}">${m.read ? '✓✓' : '✓'}</span>`;
 
-          const waTimeHtml = `<span class="wa-meta-inline">${m.edited ? 'edited ' : ''}${escapeHtml(m.time || '')}${m.reminder ? ` ⏰` : ''} ${statusIcon}</span>`;
-          bubble.innerHTML = escapeHtml(m.text || '').replace(/@everyone/g, '<strong style="color:#5eead4;">@everyone</strong>') + waTimeHtml;
+          const isEdited = Boolean(m.edited || m.reactions?._edited);
+          const waTimeHtml = `<span class="wa-meta-inline">${isEdited ? 'edited ' : ''}${escapeHtml(m.time || '')}${m.reminder ? ` ⏰` : ''} ${statusIcon}</span>`;
+          bubble.innerHTML = escapeHtml(m.text || '').replace(/@everyone/g, '<strong style="color:#5b5fc7;">@everyone</strong>') + waTimeHtml;
 
+          // Safe DOM construction for attachments (blocks XSS in m.file.dataUrl)
           if (m.file) {
             const fBox = document.createElement('div');
             fBox.style.marginTop = '6px';
             if (m.file.isImage) {
-              fBox.innerHTML = `<img src="${m.file.dataUrl}" alt="${escapeHtml(m.file.name)}" style="max-width:220px;border-radius:8px;display:block;" />`;
+              const safeImgUrl = getSafeAttachmentUrl(m.file.dataUrl, 'image');
+              if (safeImgUrl) {
+                const imgEl = document.createElement('img');
+                imgEl.src = safeImgUrl;
+                imgEl.alt = m.file.name || 'Image';
+                imgEl.style.cssText = 'max-width:220px;border-radius:8px;display:block;';
+                fBox.appendChild(imgEl);
+              }
             } else if (m.file.isAudio) {
-              fBox.className = 'voice-note-player';
-              fBox.innerHTML = `<audio controls src="${m.file.dataUrl}"></audio>`;
+              const safeAudUrl = getSafeAttachmentUrl(m.file.dataUrl, 'audio');
+              if (safeAudUrl) {
+                fBox.className = 'voice-note-player';
+                const audEl = document.createElement('audio');
+                audEl.controls = true;
+                audEl.src = safeAudUrl;
+                fBox.appendChild(audEl);
+              }
             } else {
-              fBox.innerHTML = `<a href="${m.file.dataUrl}" download="${escapeHtml(m.file.name)}" style="color:var(--green);font-size:12px;">📎 ${escapeHtml(m.file.name)}</a>`;
+              const safeFileUrl = getSafeAttachmentUrl(m.file.dataUrl, 'any');
+              if (safeFileUrl) {
+                const linkEl = document.createElement('a');
+                linkEl.href = safeFileUrl;
+                linkEl.download = m.file.name || 'attachment';
+                linkEl.style.cssText = 'color:var(--green);font-size:12px;';
+                linkEl.textContent = `📎 ${m.file.name || 'Attachment'}`;
+                fBox.appendChild(linkEl);
+              }
             }
-            bubble.appendChild(fBox);
+            if (fBox.childNodes.length > 0) bubble.appendChild(fBox);
           }
-          attachHoldToReact(bubble, m);
+          attachHoldToReact(bubble, m, thread);
           wrap.appendChild(bubble);
 
-          // Reactions
-          const reactEntries = Object.entries(m.reactions || {}).filter(([, c]) => c > 0);
+          // Reactions (exclude internal _edited flag)
+          const reactEntries = Object.entries(m.reactions || {}).filter(([k, c]) => k !== '_edited' && Number(c) > 0);
           if (reactEntries.length) {
             const rRow = document.createElement('div');
             rRow.className = 'reaction-chip-row';
@@ -6812,10 +7157,7 @@
               pill.type = 'button';
               pill.className = 'msg-reaction-pill';
               pill.textContent = `${em} ${count}`;
-              pill.addEventListener('click', () => {
-                m.reactions[em] = (m.reactions[em] || 0) + 1;
-                renderActiveChat();
-              });
+              pill.addEventListener('click', () => persistChatReaction(thread, m, em));
               rRow.appendChild(pill);
             });
             wrap.appendChild(rRow);
@@ -6830,11 +7172,7 @@
             b.className = 'msg-act-btn';
             b.textContent = em;
             b.title = `React ${em}`;
-            b.addEventListener('click', () => {
-              m.reactions = m.reactions || {};
-              m.reactions[em] = (m.reactions[em] || 0) + 1;
-              renderActiveChat();
-            });
+            b.addEventListener('click', () => persistChatReaction(thread, m, em));
             acts.appendChild(b);
           });
 
@@ -6842,9 +7180,12 @@
           pinBtn.type = 'button';
           pinBtn.className = 'msg-act-btn';
           pinBtn.textContent = '📌 Pin';
-          pinBtn.addEventListener('click', () => {
+          pinBtn.addEventListener('click', async () => {
             thread.pinnedMessageId = m.id;
             renderActiveChat();
+            if (thread.isCloud) {
+              try { await callChatApi({ action: 'pin_message', thread_id: thread.id, message_id: m.id }); } catch {}
+            }
             showToast('Message pinned');
           });
           acts.appendChild(pinBtn);
@@ -6855,11 +7196,12 @@
           remBtn.textContent = '⏰';
           remBtn.title = 'Set reminder';
           remBtn.addEventListener('click', () => {
-            const when = prompt('Remind me about this message at (e.g. Tomorrow 9am):', 'Today 3pm');
-            if (when) {
-              m.reminder = when.trim();
+            const when = prompt('Remind me about this message at (e.g. Tomorrow 9am):', m.reminder || 'Today 3pm');
+            if (when !== null) {
+              m.reminder = when.trim() || null;
+              persistMsgReminder(m.id, m.reminder);
               renderActiveChat();
-              showToast(`Reminder set: ${m.reminder}`);
+              showToast(m.reminder ? `Reminder set: ${m.reminder}` : 'Reminder cleared');
             }
           });
           acts.appendChild(remBtn);
@@ -6890,12 +7232,26 @@
             editBtn.type = 'button';
             editBtn.className = 'msg-act-btn';
             editBtn.textContent = '✏️ Edit';
-            editBtn.addEventListener('click', () => {
+            editBtn.addEventListener('click', async () => {
               const updated = prompt('Edit your message:', m.text);
               if (updated !== null && updated.trim()) {
-                m.text = applyEmojiShortcodes(updated.trim());
+                const nextText = applyEmojiShortcodes(updated.trim());
+                m.text = nextText;
                 m.edited = true;
+                renderChatSidebar();
                 renderActiveChat();
+                if (thread.isCloud && !String(m.id).startsWith('tmp-')) {
+                  try {
+                    await callChatApi({
+                      action: 'edit_message',
+                      thread_id: thread.id,
+                      message_id: m.id,
+                      text: nextText,
+                    });
+                  } catch (err) {
+                    return showToast(err.message || 'Could not save edit');
+                  }
+                }
                 showToast('Message edited');
               }
             });
@@ -6909,15 +7265,14 @@
               if (!confirm('Delete this message?')) return;
               if (thread.isCloud && !String(m.id).startsWith('tmp-')) {
                 try {
-                  const token = await getFreshBearerToken();
-                  if (token) {
-                    await fetch('/api/chats', {
-                      method: 'POST',
-                      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-                      body: JSON.stringify({ action: 'delete_message', thread_id: thread.id, message_id: m.id }),
-                    });
-                  }
-                } catch {}
+                  await callChatApi({
+                    action: 'delete_message',
+                    thread_id: thread.id,
+                    message_id: m.id,
+                  });
+                } catch (err) {
+                  return showToast(err.message || 'Could not delete message');
+                }
               }
               thread.messages = thread.messages.filter((x) => x.id !== m.id);
               renderChatSidebar();
@@ -6932,21 +7287,47 @@
         });
       msgArea.scrollTop = msgArea.scrollHeight;
 
-      // Files & Photos tab
+      // Safe DOM construction for Files & Photos tab (blocks XSS in m.file.dataUrl)
       filesArea.innerHTML = '';
-      const mediaMsgs = (thread.messages || []).filter((m) => m.file);
+      const mediaMsgs = (thread.messages || []).filter((m) => m.file && getSafeAttachmentUrl(m.file.dataUrl, 'any'));
       if (!mediaMsgs.length) {
         filesArea.innerHTML = '<span class="recent-empty">No files or photos shared in this chat yet. Click 📎 to attach one.</span>';
       } else {
         mediaMsgs.forEach((m) => {
+          const safeUrl = getSafeAttachmentUrl(m.file.dataUrl, m.file.isImage ? 'image' : 'any');
+          if (!safeUrl) return;
           const card = document.createElement('div');
           card.className = 'media-card';
-          card.innerHTML = `
-            ${m.file.isImage ? `<img src="${m.file.dataUrl}" alt="${escapeHtml(m.file.name)}" />` : '<div style="font-size:32px;text-align:center;padding:24px 0;">📄</div>'}
-            <strong style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(m.file.name)}</strong>
-            <span style="color:var(--muted);font-size:11px;">${escapeHtml(m.sender)} · ${escapeHtml(m.time)}</span>
-            <a href="${m.file.dataUrl}" download="${escapeHtml(m.file.name)}" style="color:var(--green);font-size:11.5px;">⬇ Download</a>
-          `;
+
+          if (m.file.isImage) {
+            const imgEl = document.createElement('img');
+            imgEl.src = safeUrl;
+            imgEl.alt = m.file.name || 'Image';
+            card.appendChild(imgEl);
+          } else {
+            const iconDiv = document.createElement('div');
+            iconDiv.style.cssText = 'font-size:32px;text-align:center;padding:24px 0;';
+            iconDiv.textContent = '📄';
+            card.appendChild(iconDiv);
+          }
+
+          const titleStrong = document.createElement('strong');
+          titleStrong.style.cssText = 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
+          titleStrong.textContent = m.file.name || 'File';
+          card.appendChild(titleStrong);
+
+          const metaSpan = document.createElement('span');
+          metaSpan.style.cssText = 'color:var(--muted);font-size:11px;';
+          metaSpan.textContent = `${m.sender || 'Member'} · ${m.time || ''}`;
+          card.appendChild(metaSpan);
+
+          const dlLink = document.createElement('a');
+          dlLink.href = safeUrl;
+          dlLink.download = m.file.name || 'download';
+          dlLink.style.cssText = 'color:var(--green);font-size:11.5px;';
+          dlLink.textContent = '⬇ Download';
+          card.appendChild(dlLink);
+
           filesArea.appendChild(card);
         });
       }
@@ -7006,11 +7387,11 @@
       }
     }
 
-    // ---- Direct Supabase Realtime Subscription (INSERT + DELETE) ----
+    // ---- Direct Supabase Realtime Subscription (INSERT + UPDATE + DELETE) ----
     function subscribeToChatRealtime() {
       if (chatRealtimeChannel || !supabaseClient) return;
       chatRealtimeChannel = supabaseClient
-        .channel('teams-chat-v3')
+        .channel('teams-chat-v5')
         .on(
           'postgres_changes',
           { event: 'INSERT', schema: 'public', table: 'chat_messages' },
@@ -7023,8 +7404,16 @@
               return;
             }
             thread.messages = thread.messages || [];
-            if (thread.messages.some((m) => m.id === row.id)) return;
+            const existingMsg = thread.messages.find((m) => m.id === row.id);
+            if (existingMsg) {
+              existingMsg.pending = false;
+              existingMsg.time = formatMsgTime(row.created_at);
+              renderChatSidebar();
+              if (thread.id === chatState.activeId) renderActiveChat();
+              return;
+            }
 
+            const savedReminders = loadChatUiPrefs().reminders || {};
             thread.messages.push({
               id: row.id,
               sender: row.sender_name || row.sender_email || 'Member',
@@ -7032,8 +7421,9 @@
               text: row.text || '',
               time: formatMsgTime(row.created_at),
               reactions: row.reactions || {},
+              edited: Boolean(row.reactions?._edited),
               file: row.file_data || null,
-              reminder: null,
+              reminder: savedReminders[row.id] || null,
             });
 
             if (thread.id !== chatState.activeId && !thread.muted && !thread.blocked) {
@@ -7042,7 +7432,6 @@
             renderChatSidebar();
             if (thread.id === chatState.activeId) renderActiveChat();
 
-            // Trigger bottom-right chat popup OR center-screen incoming call popup
             const myEmailLower = (document.getElementById('userGreeting')?.textContent || '').trim().toLowerCase();
             const isFromOther = (row.sender_email || '').toLowerCase() !== myEmailLower;
             if (isFromOther && !thread.muted && !thread.blocked) {
@@ -7063,6 +7452,24 @@
         )
         .on(
           'postgres_changes',
+          { event: 'UPDATE', schema: 'public', table: 'chat_messages' },
+          (payload) => {
+            const row = payload.new;
+            if (!row?.id) return;
+            const thread = chatState.threads.find((t) => t.id === row.thread_id) ||
+              chatState.threads.find((t) => (t.messages || []).some((m) => m.id === row.id));
+            if (!thread) return;
+            const target = (thread.messages || []).find((m) => m.id === row.id);
+            if (!target) return;
+            target.text = row.text ?? target.text;
+            target.reactions = row.reactions || {};
+            target.edited = Boolean(row.reactions?._edited);
+            renderChatSidebar();
+            if (thread.id === chatState.activeId) renderActiveChat();
+          }
+        )
+        .on(
+          'postgres_changes',
           { event: 'DELETE', schema: 'public', table: 'chat_messages' },
           (payload) => {
             const oldRow = payload.old;
@@ -7072,6 +7479,18 @@
             if (!thread) return;
             thread.messages = (thread.messages || []).filter((m) => m.id !== oldRow.id);
             renderChatSidebar();
+            if (thread.id === chatState.activeId) renderActiveChat();
+          }
+        )
+        .on(
+          'postgres_changes',
+          { event: 'UPDATE', schema: 'public', table: 'chat_threads' },
+          (payload) => {
+            const row = payload.new;
+            if (!row?.id) return;
+            const thread = chatState.threads.find((t) => t.id === row.id);
+            if (!thread) return;
+            thread.pinnedMessageId = row.pinned_message_id || null;
             if (thread.id === chatState.activeId) renderActiveChat();
           }
         )
@@ -7097,10 +7516,15 @@
 
         if (Array.isArray(rows)) {
           rows.forEach((remote) => {
-            if (chatState.threads.some((t) => t.id === remote.id)) return;
+            const existing = chatState.threads.find((t) => t.id === remote.id);
+            if (existing) {
+              existing.pinnedMessageId = remote.pinned_message_id || null;
+              applyThreadPrefs(existing);
+              return;
+            }
             const otherEmail = (remote.members || []).find((e) => String(e).toLowerCase() !== myEmail) || remote.name || 'Chat';
             const displayName = remote.name || otherEmail.split('@')[0];
-            chatState.threads.push({
+            const threadObj = {
               id: remote.id,
               name: displayName,
               email: otherEmail,
@@ -7111,9 +7535,16 @@
               external: false,
               isCloud: true,
               messages: [],
-            });
+            };
+            applyThreadPrefs(threadObj);
+            chatState.threads.push(threadObj);
           });
+          if (!chatState.activeId && chatState.threads.length > 0) {
+            chatState.activeId = chatState.threads[0].id;
+            loadMessagesForThread(chatState.threads[0]);
+          }
           renderChatSidebar();
+          renderActiveChat();
         }
         subscribeToChatRealtime();
       } catch (err) {
@@ -7135,6 +7566,7 @@
           return;
         }
         if (Array.isArray(rows)) {
+          const savedReminders = loadChatUiPrefs().reminders || {};
           thread.messages = rows.map((row) => ({
             id: row.id,
             sender: row.sender_name || row.sender_email || 'Member',
@@ -7142,8 +7574,9 @@
             text: row.text || '',
             time: formatMsgTime(row.created_at),
             reactions: row.reactions || {},
+            edited: Boolean(row.reactions?._edited),
             file: row.file_data || null,
-            reminder: null,
+            reminder: savedReminders[row.id] || null,
           }));
           renderActiveChat();
         }
@@ -7152,22 +7585,25 @@
       }
     }
 
-    async function sendHubMessage(filePayload = null) {
-      const thread = getActiveThread();
+    async function sendHubMessage(filePayload = null, overrideThread = null, overrideText = null) {
+      const thread = overrideThread || getActiveThread();
       const input = document.getElementById('hubChatInput');
-      if (!thread || !input) return;
+      if (!thread) return;
       if (thread.blocked) return showToast('Unblock this user first to send messages');
-      const raw = input.value.trim();
+      const raw = overrideText !== null ? String(overrideText).trim() : (input ? input.value.trim() : '');
       if (!raw && !filePayload) return;
 
       const text = applyEmojiShortcodes(raw || (filePayload ? `Shared ${filePayload.name}` : ''));
-      const tmpId = `tmp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      const msgUuid = generateUuidV4();
+      const myEmailLower = (document.getElementById('userGreeting')?.textContent || '').trim().toLowerCase();
       const localMsg = {
-        id: tmpId,
+        id: msgUuid,
         sender: 'You',
+        sender_email: myEmailLower,
         text,
         time: formatMsgTime(),
         reactions: {},
+        edited: false,
         file: filePayload,
         reminder: null,
         pending: Boolean(thread.isCloud),
@@ -7176,8 +7612,10 @@
 
       thread.messages = thread.messages || [];
       thread.messages.push(localMsg);
-      input.value = '';
-      delete chatState.drafts[thread.id];
+      if (overrideText === null && input) {
+        input.value = '';
+        delete chatState.drafts[thread.id];
+      }
       renderChatSidebar();
       renderActiveChat();
 
@@ -7195,6 +7633,7 @@
           const { data: inserted, error } = await supabaseClient
             .from('chat_messages')
             .insert({
+              id: msgUuid,
               thread_id: thread.id,
               sender_id: session.user.id,
               sender_email: myEmail,
@@ -7302,24 +7741,40 @@
       e.target.value = '';
     });
 
-    document.getElementById('newChatBtn')?.addEventListener('click', () => {
-      const name = prompt('Enter person or group chat name:');
+    document.getElementById('newChatBtn')?.addEventListener('click', async () => {
+      const name = prompt('Enter group or topic chat name:');
       if (!name?.trim()) return;
-      const isGroup = confirm('OK for Group Chat, Cancel for 1:1 Direct Message');
-      const newThread = {
-        id: `chat-${Date.now()}`,
-        name: name.trim(),
-        type: isGroup ? 'group' : 'dm',
-        section: isGroup ? 'Pinned' : 'Direct Messages',
-        pinnedMessageId: null,
-        unread: 0,
-        external: false,
-        messages: [],
-      };
-      chatState.threads.unshift(newThread);
-      chatState.activeId = newThread.id;
-      renderChatSidebar();
-      renderActiveChat();
+      const extraRaw = prompt('Optional: invite member emails (comma-separated), or leave blank:', '') || '';
+      const extraMembers = extraRaw.split(',').map((e) => e.trim().toLowerCase()).filter((e) => e.includes('@'));
+      try {
+        const data = await callChatApi({
+          action: 'create_group',
+          name: name.trim(),
+          type: 'group',
+          members: extraMembers,
+        });
+        if (data?.thread) {
+          const remote = data.thread;
+          const newThread = {
+            id: remote.id,
+            name: remote.name,
+            type: remote.type || 'group',
+            section: 'Pinned',
+            pinnedMessageId: null,
+            unread: 0,
+            external: false,
+            isCloud: true,
+            messages: [],
+          };
+          chatState.threads.unshift(newThread);
+          chatState.activeId = newThread.id;
+          renderChatSidebar();
+          renderActiveChat();
+          showToast(`Created chat "${newThread.name}"`);
+        }
+      } catch (err) {
+        showToast(err.message || 'Could not create chat');
+      }
     });
 
     document.getElementById('markAllReadBtn')?.addEventListener('click', () => {
@@ -7330,6 +7785,7 @@
 
     document.getElementById('toggleCompactBtn')?.addEventListener('click', () => {
       chatState.compact = !chatState.compact;
+      saveChatState();
       renderActiveChat();
       showToast(chatState.compact ? 'Compact view enabled' : 'Comfy view enabled');
     });
@@ -7352,30 +7808,18 @@
       });
     });
 
-    document.getElementById('confirmForwardBtn')?.addEventListener('click', () => {
+    document.getElementById('confirmForwardBtn')?.addEventListener('click', async () => {
       const targetId = document.getElementById('forwardTargetSelect')?.value;
       const src = getActiveThread();
       const dst = chatState.threads.find((t) => t.id === targetId);
       if (!src || !dst) return;
-      const time = formatMsgTime();
-      (src.messages || [])
-        .filter((m) => selectedForForward.has(m.id))
-        .forEach((m) => {
-          dst.messages = dst.messages || [];
-          dst.messages.push({
-            id: `fwd-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
-            sender: `You (fwd from ${m.sender})`,
-            text: m.text,
-            time,
-            reactions: {},
-            file: m.file || null,
-            reminder: null,
-          });
-        });
+      const toForward = (src.messages || []).filter((m) => selectedForForward.has(m.id));
       selectedForForward.clear();
       updateForwardBar();
-      renderChatSidebar();
-      renderActiveChat();
+      for (const m of toForward) {
+        const fwdText = `[Forwarded from ${m.sender}] ${m.text || ''}`.trim();
+        await sendHubMessage(m.file || null, dst, fwdText);
+      }
       showToast(`Forwarded to ${dst.name}`);
     });
     document.getElementById('cancelForwardBtn')?.addEventListener('click', () => {
@@ -7867,27 +8311,30 @@ Click to join video conference`;
           reminder_sent: false,
         };
 
-        if (session?.access_token) {
-          const res = await fetch('/api/meetings', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              Authorization: `Bearer ${session.access_token}`,
-            },
-            body: JSON.stringify({
-              action: 'create',
-              title,
-              description,
-              room_code: roomCode,
-              start_time: isoStart,
-              invitees,
-            }),
-          });
-          if (res.ok) {
-            const data = await res.json();
-            if (data.meeting) created = data.meeting;
-          }
+        const token = await getFreshBearerToken();
+        if (!token) {
+          throw new Error('Please sign in to schedule a calendar meeting');
         }
+        const res = await fetch('/api/meetings', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            action: 'create',
+            title,
+            description,
+            room_code: roomCode,
+            start_time: isoStart,
+            invitees,
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error || `Failed to save meeting (${res.status})`);
+        }
+        if (data.meeting) created = data.meeting;
 
         calendarMeetings.push(created);
         saveLocalCalendar();
@@ -8124,18 +8571,7 @@ Click to join video conference`;
       } else {
         const thread = getActiveThread();
         if (thread) {
-          thread.messages.push({
-            id: `poll-msg-${Date.now()}`,
-            sender: 'You',
-            text: pollText,
-            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-            reactions: {},
-            file: null,
-            reminder: null,
-          });
-          saveChatState();
-          renderChatSidebar();
-          renderActiveChat();
+          await sendHubMessage(null, thread, pollText);
         }
       }
       showToast('Poll posted to chat!');
@@ -8206,21 +8642,83 @@ Click to join video conference`;
       a.click();
     });
 
-    // 8. Waiting Room (Lobby) Toggle
+    // 8. Waiting Room (Lobby) Toggle + Host Admit/Decline Banner
     let waitingRoomEnabled = false;
-    document.getElementById('waitingRoomToggleBtn')?.addEventListener('click', (e) => {
-      waitingRoomEnabled = !waitingRoomEnabled;
-      e.currentTarget.classList.toggle('active', waitingRoomEnabled);
-      e.currentTarget.textContent = waitingRoomEnabled ? '🚪 Lobby ON' : '🚪 Lobby';
-      showToast(waitingRoomEnabled ? 'Waiting room enabled — new guests need approval' : 'Waiting room disabled');
+    function showWaitingRoomRequest(identity, displayName) {
+      const banner = document.getElementById('waitingRoomBanner');
+      const list = document.getElementById('waitingRoomList');
+      if (!banner || !list) return;
+      if (document.getElementById(`wr-item-${identity}`)) return;
+      banner.classList.remove('hidden');
+
+      const row = document.createElement('div');
+      row.className = 'wr-row';
+      row.id = `wr-item-${identity}`;
+      const lbl = document.createElement('span');
+      lbl.textContent = displayName || identity;
+
+      const actions = document.createElement('div');
+      actions.style.cssText = 'display:flex;gap:6px;';
+
+      const admitBtn = document.createElement('button');
+      admitBtn.type = 'button';
+      admitBtn.className = 'ctrl-btn active';
+      admitBtn.style.cssText = 'padding:4px 10px;font-size:11.5px;';
+      admitBtn.textContent = 'Admit';
+      admitBtn.addEventListener('click', async () => {
+        const res = await callHostAction('admit_user', { identity });
+        if (res?.ok) {
+          await sendDataPayload({ type: 'waiting_admitted' }, [identity]);
+          row.remove();
+          if (!list.children.length) banner.classList.add('hidden');
+          showToast(`Admitted ${displayName}`);
+        }
+      });
+
+      const denyBtn = document.createElement('button');
+      denyBtn.type = 'button';
+      denyBtn.className = 'ctrl-btn danger';
+      denyBtn.style.cssText = 'padding:4px 10px;font-size:11.5px;';
+      denyBtn.textContent = 'Deny';
+      denyBtn.addEventListener('click', async () => {
+        const res = await callHostAction('kick_user', { identity });
+        if (res?.ok) {
+          row.remove();
+          if (!list.children.length) banner.classList.add('hidden');
+          showToast(`Removed ${displayName}`);
+        }
+      });
+
+      actions.appendChild(admitBtn);
+      actions.appendChild(denyBtn);
+      row.appendChild(lbl);
+      row.appendChild(actions);
+      list.appendChild(row);
+    }
+
+    document.getElementById('waitingRoomToggleBtn')?.addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
+      const nextState = !waitingRoomEnabled;
+      const result = await callHostAction('waiting_room', { enabled: nextState });
+      if (result?.ok) {
+        waitingRoomEnabled = nextState;
+        if (btn) {
+          btn.classList.toggle('active', waitingRoomEnabled);
+          btn.textContent = waitingRoomEnabled ? '🚪 Waiting Room ON' : '🚪 Waiting Room';
+        }
+        showToast(waitingRoomEnabled ? 'Waiting room enabled — new joiners need host approval' : 'Waiting room disabled');
+      }
     });
 
     // 9. Background Noise Cancellation Toggle (WebRTC noiseSuppression + echoCancellation)
     let noiseCancelEnabled = true;
     document.getElementById('toggleNoiseCancelBtn')?.addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
       noiseCancelEnabled = !noiseCancelEnabled;
-      e.currentTarget.classList.toggle('active', noiseCancelEnabled);
-      e.currentTarget.textContent = noiseCancelEnabled ? '🎧 NC' : '🎧 NC Off';
+      if (btn) {
+        btn.classList.toggle('active', noiseCancelEnabled);
+        btn.textContent = noiseCancelEnabled ? '🎧 Noise Cancel ON' : '🎧 Noise Cancel Off';
+      }
       try {
         const { Track } = window.LivekitClient || {};
         const micPub = room?.localParticipant?.getTrackPublication(Track?.Source?.Microphone);
@@ -8294,7 +8792,8 @@ Click to join video conference`;
         btn.textContent = 'Join Room';
         btn.addEventListener('click', () => {
           document.getElementById('breakoutModal')?.classList.add('hidden');
-          joinRoom(br.code);
+          if (isGuestMode) joinRoomAsGuest(br.code, currentUserName);
+          else joinRoom(br.code);
         });
         card.appendChild(btn);
         list.appendChild(card);
@@ -8343,8 +8842,9 @@ Click to join video conference`;
     }
 
     document.getElementById('toggleCaptionsBtn')?.addEventListener('click', (e) => {
+      const btn = e.currentTarget;
       captionsEnabled = !captionsEnabled;
-      e.currentTarget.classList.toggle('active', captionsEnabled);
+      if (btn) btn.classList.toggle('active', captionsEnabled);
       document.getElementById('liveCaptionsBar')?.classList.toggle('hidden', !captionsEnabled);
       if (captionsEnabled && !isTranscribing) {
         toggleTranscription();
@@ -8408,10 +8908,11 @@ Click to join video conference`;
     }
 
     document.getElementById('toggleAnnotateBtn')?.addEventListener('click', (e) => {
+      const btn = e.currentTarget;
       const screenTile = document.querySelector('#videoGrid .video-tile.screen-share');
       if (!screenTile) return showToast('Start a screen share first to annotate');
       annotateEnabled = !annotateEnabled;
-      e.currentTarget.classList.toggle('active', annotateEnabled);
+      if (btn) btn.classList.toggle('active', annotateEnabled);
       const c = ensureAnnotateCanvas();
       if (c) c.classList.toggle('disabled', !annotateEnabled);
       showToast(annotateEnabled ? 'Screen annotation ON — draw on the shared screen' : 'Screen annotation OFF');
@@ -8686,6 +9187,7 @@ Click to join video conference`;
     ];
     let holdReactionTimer = null;
     let holdReactionTargetMsg = null;
+    let holdReactionTargetThread = null;
 
     function initChatEmojiPicker() {
       const pop = document.getElementById('chatEmojiPopover');
@@ -8724,10 +9226,11 @@ Click to join video conference`;
     }
     initChatEmojiPicker();
 
-    function showHoldReactionMenu(x, y, msgObj) {
+    function showHoldReactionMenu(x, y, msgObj, threadObj) {
       const menu = document.getElementById('holdReactionMenu');
       if (!menu) return;
       holdReactionTargetMsg = msgObj;
+      holdReactionTargetThread = threadObj || getActiveThread();
       const safeX = Math.max(150, Math.min(window.innerWidth - 150, x));
       const safeY = Math.max(70, y - 12);
       menu.style.left = `${safeX}px`;
@@ -8740,21 +9243,20 @@ Click to join video conference`;
         e.stopPropagation();
         const em = btn.dataset.emoji;
         if (holdReactionTargetMsg && em) {
-          holdReactionTargetMsg.reactions = holdReactionTargetMsg.reactions || {};
-          holdReactionTargetMsg.reactions[em] = (holdReactionTargetMsg.reactions[em] || 0) + 1;
-          renderActiveChat();
+          persistChatReaction(holdReactionTargetThread || getActiveThread(), holdReactionTargetMsg, em);
         }
         document.getElementById('holdReactionMenu')?.classList.add('hidden');
         holdReactionTargetMsg = null;
+        holdReactionTargetThread = null;
       });
     });
 
-    function attachHoldToReact(bubbleEl, msgObj) {
+    function attachHoldToReact(bubbleEl, msgObj, threadObj) {
       if (!bubbleEl) return;
       const startHold = (clientX, clientY) => {
         clearTimeout(holdReactionTimer);
         holdReactionTimer = setTimeout(() => {
-          showHoldReactionMenu(clientX, clientY, msgObj);
+          showHoldReactionMenu(clientX, clientY, msgObj, threadObj);
         }, 420);
       };
       const cancelHold = () => clearTimeout(holdReactionTimer);
@@ -8773,7 +9275,7 @@ Click to join video conference`;
       bubbleEl.addEventListener('mouseleave', cancelHold);
       bubbleEl.addEventListener('contextmenu', (e) => {
         e.preventDefault();
-        showHoldReactionMenu(e.clientX, e.clientY, msgObj);
+        showHoldReactionMenu(e.clientX, e.clientY, msgObj, threadObj);
       });
     }
 
@@ -8805,85 +9307,5 @@ Click to join video conference`;
       }
     });
   </script>
-
-    <!-- Add User & Invite Unregistered User Modal -->
-    <div id="addUserModal" class="teams-modal-backdrop hidden">
-      <div class="teams-modal">
-        <div class="teams-modal-head">
-          <h3 style="display:flex;align-items:center;gap:8px;"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg> Add User by Email</h3>
-          <button type="button" class="ctrl-btn" id="closeAddUserModalBtn" style="padding:4px 8px;">✕</button>
-        </div>
-        <div id="addUserInputStep">
-          <p style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">
-            Enter the email address of the person you want to chat with.
-          </p>
-          <input id="addUserEmailInput" class="auth-input" type="email" inputmode="email" placeholder="name@company.com" style="margin-bottom:12px;" />
-          <div class="invite-actions-row">
-            <button type="button" class="ctrl-btn" id="cancelAddUserModalBtn">Cancel</button>
-            <button type="button" class="btn-green" id="submitAddUserBtn" style="width:auto;padding:10px 18px;">Add User</button>
-          </div>
-        </div>
-        <div id="addUserNotFoundStep" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
-          <p style="font-size:13.5px;color:#fecaca;font-weight:600;">
-            ⚠️ User doesn't exist
-          </p>
-          <p style="font-size:12.5px;color:var(--muted);">
-            <strong id="notFoundEmailText" style="color:var(--text);"></strong> is not registered with Teams yet. Click <strong>Invite User</strong> below to share the registration link.
-          </p>
-          <button type="button" class="btn-green" id="inviteUserBtn"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg> Invite User</button>
-          <div id="inviteLinkResult" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
-            <span style="font-size:11.5px;color:var(--muted);">Share this registration link with them:</span>
-            <div class="invite-link-box" id="inviteLinkUrlText"></div>
-            <div class="invite-actions-row">
-              <button type="button" class="btn-outline-green" id="copyInviteRegisterLinkBtn"><svg class="ui-icon xs" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy Link</button>
-              <a id="mailtoInviteBtn" class="btn-outline-green" style="text-decoration:none;" href="#"><svg class="ui-icon xs" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg> Open Email</a>
-            </div>
-          </div>
-          <div class="invite-actions-row">
-            <button type="button" class="ctrl-btn" id="tryAnotherEmailBtn">← Try another email</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-
-  <!-- Bottom-Right New Chat Message Popup -->
-  <div id="chatMessagePopup" class="hidden">
-    <div class="cmp-head">
-      <div class="cmp-title" id="cmpSender">New message</div>
-      <button type="button" class="ctrl-btn" id="cmpCloseBtn" style="padding:2px 7px;font-size:11px;">✕</button>
-    </div>
-    <div class="cmp-body" id="cmpText"></div>
-    <div class="cmp-actions">
-      <button type="button" class="btn-green" id="cmpOpenBtn" style="padding:7px 14px;font-size:12px;">Reply</button>
-      <button type="button" class="ctrl-btn" id="cmpDismissBtn" style="padding:7px 12px;font-size:12px;">Dismiss</button>
-    </div>
-  </div>
-
-  <!-- Center-Screen Incoming Call Popup -->
-  <div id="incomingCallModal" class="hidden">
-    <div class="icm-card">
-      <div class="icm-ring"><svg class="ui-icon xl" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div>
-      <div class="icm-title" id="icmCaller">Incoming call</div>
-      <div class="icm-sub" id="icmSub">Someone is calling you to join a meeting.</div>
-      <div class="icm-actions">
-        <button type="button" class="icm-decline" id="icmDeclineBtn">Decline</button>
-        <button type="button" class="icm-accept" id="icmAcceptBtn">Join Call</button>
-      </div>
-    </div>
-  </div>
-
-
-  <!-- Hold-to-React Floating Emoji Bar -->
-  <div id="holdReactionMenu" class="hidden">
-    <button type="button" data-emoji="👍">👍</button>
-    <button type="button" data-emoji="❤️">❤️</button>
-    <button type="button" data-emoji="😂">😂</button>
-    <button type="button" data-emoji="😮">😮</button>
-    <button type="button" data-emoji="😢">😢</button>
-    <button type="button" data-emoji="🙏">🙏</button>
-    <button type="button" data-emoji="🔥">🔥</button>
-  </div>
-
 </body>
 </html>

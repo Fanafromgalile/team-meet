@@ -9,11 +9,11 @@ function escapeHtml(str) {
 export default async function handler(req, res) {
   res.setHeader('Content-Type', 'application/json');
   res.setHeader('Cache-Control', 'no-store');
+  if (req.method === 'OPTIONS') return res.status(200).end();
 
-  // Optional Vercel CRON_SECRET verification
   const cronSecret = process.env.CRON_SECRET;
-  if (cronSecret && req.headers.authorization !== `Bearer ${cronSecret}`) {
-    return res.status(401).json({ error: 'Unauthorized' });
+  if (!cronSecret || req.headers.authorization !== `Bearer ${cronSecret}`) {
+    return res.status(401).json({ error: 'Unauthorized: valid CRON_SECRET required' });
   }
 
   const supabaseUrl = process.env.SUPABASE_URL;
@@ -23,18 +23,21 @@ export default async function handler(req, res) {
   const appUrl = process.env.APP_URL || `https://${req.headers.host}`;
 
   if (!supabaseUrl || !serviceKey || !resendKey) {
-    return res.status(500).json({ error: 'Missing SUPABASE_*, or RESEND_API_KEY env vars' });
+    return res.status(500).json({ error: 'Missing SUPABASE_* or RESEND_API_KEY env vars' });
   }
 
   try {
-    const supabase = createClient(supabaseUrl, serviceKey);
+    const supabase = createClient(supabaseUrl, serviceKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
     const now = Date.now();
-    const windowEnd = now + 35 * 60 * 1000; // next ~35 mins
+    const windowEnd = now + 35 * 60 * 1000;
 
     const { data: meetings, error } = await supabase
       .from('meetings')
       .select('*')
       .eq('reminder_sent', false)
+      .neq('description', '[INSTANT]')
       .gte('start_time', new Date(now).toISOString())
       .lte('start_time', new Date(windowEnd).toISOString());
 
@@ -42,31 +45,37 @@ export default async function handler(req, res) {
 
     let sentCount = 0;
     for (const m of meetings || []) {
-      const recipients = [...new Set([m.host_email, ...(m.invitees || [])].filter(Boolean))];
-      if (!recipients.length) continue;
+      const hostEmail = (m.host_email || '').trim().toLowerCase();
+      const invitees = [...new Set((m.invitees || []).map((e) => String(e).trim().toLowerCase()).filter(Boolean))];
+      const toField = hostEmail ? [hostEmail] : (invitees.length ? [invitees[0]] : []);
+      if (!toField.length) continue;
+      const bccField = invitees.filter((e) => e !== toField[0]);
 
       const joinLink = `${appUrl}/?room=${encodeURIComponent(m.room_code)}`;
+      const emailPayload = {
+        from: `Teams <${fromEmail}>`,
+        to: toField,
+        subject: `Reminder: "${m.title}" starts in 30 minutes`,
+        html: `
+          <div style="font-family:sans-serif;background:#f5f5f5;color:#242424;padding:24px;border-radius:12px;border:1px solid #e1e1e1;">
+            <h2 style="color:#5b5fc7;margin:0 0 10px;">Teams Meeting Reminder</h2>
+            <p>Your meeting <strong>${escapeHtml(m.title)}</strong> is starting soon.</p>
+            <p style="color:#616161;">Time: ${new Date(m.start_time).toUTCString()}</p>
+            <a href="${escapeHtml(joinLink)}" style="display:inline-block;margin-top:12px;padding:12px 20px;background:#5b5fc7;color:#ffffff;text-decoration:none;font-weight:700;border-radius:8px;">
+              Join Video Conference
+            </a>
+          </div>
+        `,
+      };
+      if (bccField.length > 0) emailPayload.bcc = bccField;
+
       const emailRes = await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${resendKey}`,
         },
-        body: JSON.stringify({
-          from: `Teams <${fromEmail}>`,
-          to: recipients,
-          subject: `Reminder: "${m.title}" starts in 30 minutes`,
-          html: `
-            <div style="font-family:sans-serif;background:#090b14;color:#f3f7f5;padding:24px;border-radius:12px;">
-              <h2 style="color:#6366f1;margin:0 0 10px;">Teams Meeting Reminder</h2>
-              <p>Your meeting <strong>${escapeHtml(m.title)}</strong> is starting soon.</p>
-              <p style="color:#9aa4bf;">Time: ${new Date(m.start_time).toUTCString()}</p>
-              <a href="${joinLink}" style="display:inline-block;margin-top:12px;padding:12px 20px;background:#6366f1;color:#ffffff;text-decoration:none;font-weight:700;border-radius:8px;">
-                Join Video Conference
-              </a>
-            </div>
-          `,
-        }),
+        body: JSON.stringify(emailPayload),
       });
 
       if (emailRes.ok) {

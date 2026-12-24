@@ -1,12 +1,26 @@
 import crypto from 'crypto';
 import { createClient } from '@supabase/supabase-js';
-import { AccessToken } from 'livekit-server-sdk';
+import { AccessToken, RoomServiceClient } from 'livekit-server-sdk';
+
+function safePinMatch(providedPin, storedHexHash) {
+  if (!providedPin || !storedHexHash) return false;
+  const providedHash = crypto.createHash('sha256').update(providedPin).digest('hex');
+  try {
+    const a = Buffer.from(providedHash, 'hex');
+    const b = Buffer.from(storedHexHash, 'hex');
+    return a.length === b.length && crypto.timingSafeEqual(a, b);
+  } catch {
+    return false;
+  }
+}
 
 export default async function handler(req, res) {
   res.setHeader('Content-Type', 'application/json');
   res.setHeader('Cache-Control', 'no-store');
   if (req.method === 'OPTIONS') return res.status(200).end();
-  if (req.method !== 'GET' && req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+  if (req.method !== 'GET' && req.method !== 'POST') {
+    return res.status(405).json({ error: 'Method not allowed' });
+  }
 
   try {
     const supabaseUrl = process.env.SUPABASE_URL;
@@ -18,75 +32,132 @@ export default async function handler(req, res) {
     if (!livekitUrl || !livekitApiKey || !livekitApiSecret) {
       return res.status(500).json({ error: 'Missing LiveKit env vars' });
     }
+    if (!supabaseUrl || !supabaseServiceKey) {
+      return res.status(500).json({ error: 'Missing Supabase env vars' });
+    }
 
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
     const query = req.query || {};
     const room = (body.room || query.room || '').toString().trim();
     const isGuest = (body.guest || query.guest || '').toString() === '1';
 
-    if (!room) {
-      return res.status(400).json({ error: 'Missing room parameter' });
+    if (!room || room.length > 120) {
+      return res.status(400).json({ error: 'Invalid or missing room parameter' });
     }
 
-    let participantName = (body.participant || body.name || query.participant || query.name || 'Guest').toString().trim();
-    let participantIdentity = (body.participantID || body.identity || query.participantID || query.identity || '').toString().trim();
+    const supabase = createClient(supabaseUrl, supabaseServiceKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+
+    let verifiedUser = null;
+    let participantName = 'Guest';
+    let participantIdentity = '';
 
     if (isGuest) {
-      // Guest mode: always assign a server-generated identity to prevent spoofing
+      const rawGuestName = (body.participant || body.name || query.participant || query.name || 'Guest').toString().trim();
       participantIdentity = `guest-${crypto.randomUUID()}`;
-      participantName = `${(participantName || 'Guest').slice(0, 60)} (Guest)`;
+      participantName = `${(rawGuestName || 'Guest').slice(0, 50)} (Guest)`;
     } else {
-      if (!supabaseUrl || !supabaseServiceKey) {
-        return res.status(500).json({ error: 'Missing Supabase env vars' });
-      }
-      const authHeader = req.headers.authorization || '';
+      const authHeader = req.headers.authorization || req.headers.Authorization || '';
       const bearerToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : null;
       if (!bearerToken) return res.status(401).json({ error: 'Missing Authorization token' });
 
-      const supabase = createClient(supabaseUrl, supabaseServiceKey);
       const { data: { user }, error: authError } = await supabase.auth.getUser(bearerToken);
       if (authError || !user) return res.status(401).json({ error: 'Invalid or expired session token' });
 
-      participantName = (body.participant || body.name || query.participant || query.name || user.user_metadata?.full_name || user.email || 'Member').toString().trim();
-      participantIdentity = (body.participantID || body.identity || query.participantID || query.identity || user.id).toString().trim();
+      verifiedUser = user;
+      // Always derive identity & display name from verified Supabase user to prevent impersonation
+      participantIdentity = user.id;
+      const metaName = (user.user_metadata?.full_name || '').toString().trim();
+      const emailPrefix = (user.email || 'Member').split('@')[0];
+      participantName = (metaName || emailPrefix || 'Member').slice(0, 60);
     }
 
-    // Server-side Meeting PIN check (if the room has a pin_hash in Supabase meetings table)
-    if (supabaseUrl && supabaseServiceKey) {
-      const pinCheckClient = createClient(supabaseUrl, supabaseServiceKey);
-      const { data: meetingRow } = await pinCheckClient
-        .from('meetings')
-        .select('pin_hash, host_email')
-        .eq('room_code', room)
-        .maybeSingle();
+    const baseRoomCode = room.includes('-br-') ? room.split('-br-')[0] : room;
+    let { data: meetingRow } = await supabase
+      .from('meetings')
+      .select('id, pin_hash, host_id, host_email')
+      .eq('room_code', room)
+      .maybeSingle();
 
-      if (meetingRow?.pin_hash) {
-        const providedPin = (body.pin || query.pin || '').toString().trim();
-        const isHost = !isGuest && participantName && meetingRow.host_email &&
-          (query.host_bypass === '1' || false);
-        if (!isHost) {
-          const providedHash = providedPin
-            ? crypto.createHash('sha256').update(providedPin).digest('hex')
-            : '';
-          if (providedHash !== meetingRow.pin_hash) {
-            return res.status(403).json({
-              error: providedPin ? 'Incorrect meeting PIN' : 'This meeting requires a 4-digit PIN',
-              pinRequired: true,
-            });
-          }
-        }
+    if (!meetingRow && baseRoomCode !== room) {
+      const { data: parentRow } = await supabase
+        .from('meetings')
+        .select('id, pin_hash, host_id, host_email')
+        .eq('room_code', baseRoomCode)
+        .maybeSingle();
+      if (parentRow) meetingRow = parentRow;
+    }
+
+    // Claim host ownership when a signed-in user creates a new instant meeting
+    if (!meetingRow && verifiedUser) {
+      const { data: claimed } = await supabase
+        .from('meetings')
+        .insert({
+          title: room,
+          description: '[INSTANT]',
+          room_code: room,
+          start_time: new Date().toISOString(),
+          host_id: verifiedUser.id,
+          host_email: (verifiedUser.email || '').toLowerCase(),
+          invitees: [],
+          reminder_sent: true,
+        })
+        .select('id, pin_hash, host_id, host_email')
+        .maybeSingle();
+      if (claimed) meetingRow = claimed;
+    }
+
+    const isHost = Boolean(
+      verifiedUser &&
+      meetingRow &&
+      (
+        (meetingRow.host_id && meetingRow.host_id === verifiedUser.id) ||
+        (!meetingRow.host_id &&
+          meetingRow.host_email &&
+          meetingRow.host_email.toLowerCase() === (verifiedUser.email || '').toLowerCase())
+      )
+    );
+
+    // 1. Server-side Meeting PIN check (verified host is exempt; no query-param bypass)
+    if (meetingRow?.pin_hash && !isHost) {
+      const providedPin = (body.pin || query.pin || '').toString().trim();
+      if (!safePinMatch(providedPin, meetingRow.pin_hash)) {
+        return res.status(403).json({
+          error: providedPin ? 'Incorrect meeting PIN' : 'This meeting requires a 4-digit PIN',
+          pinRequired: true,
+        });
       }
     }
+
+    // 2. Check LiveKit Room Metadata for Room Lock & Waiting Room
+    let inWaitingRoom = false;
+    try {
+      const httpUrl = livekitUrl.replace(/^wss:\/\//i, 'https://').replace(/^ws:\/\//i, 'http://');
+      const roomService = new RoomServiceClient(httpUrl, livekitApiKey, livekitApiSecret);
+      const activeRooms = await roomService.listRooms([room]);
+      const lkRoom = activeRooms?.[0];
+      if (lkRoom?.metadata) {
+        const meta = JSON.parse(lkRoom.metadata);
+        if (meta.locked && !isHost) {
+          return res.status(403).json({ error: 'This meeting room is locked by the host.' });
+        }
+        if (meta.waitingRoom && !isHost) {
+          inWaitingRoom = true;
+        }
+      }
+    } catch {}
 
     const at = new AccessToken(livekitApiKey, livekitApiSecret, {
       identity: participantIdentity,
       name: participantName,
+      metadata: JSON.stringify({ isHost, isGuest, waiting: inWaitingRoom }),
     });
     at.addGrant({
       roomJoin: true,
       room,
-      canPublish: true,
-      canSubscribe: true,
+      canPublish: !inWaitingRoom,
+      canSubscribe: !inWaitingRoom,
       canPublishData: true,
     });
     const token = await at.toJwt();
@@ -102,6 +173,8 @@ export default async function handler(req, res) {
       identity: participantIdentity,
       name: participantName,
       isGuest,
+      isHost,
+      waiting: inWaitingRoom,
     });
   } catch (err) {
     console.error('livekit-token error:', err);

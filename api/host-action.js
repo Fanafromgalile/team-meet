@@ -21,32 +21,58 @@ export default async function handler(req, res) {
     const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : null;
     if (!token) return res.status(401).json({ error: 'Missing Authorization token' });
 
-    const supabase = createClient(supabaseUrl, supabaseServiceKey);
+    const supabase = createClient(supabaseUrl, supabaseServiceKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
     const { data: { user }, error: authError } = await supabase.auth.getUser(token);
     if (authError || !user) return res.status(401).json({ error: 'Invalid session' });
 
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
-    const { action, room, locked } = body;
+    const { action, room, locked, enabled, identity } = body;
     if (!action || !room) return res.status(400).json({ error: 'Missing action or room' });
 
-    // Verify caller is the host of this meeting (if registered in meetings table)
-    const { data: meetingRow } = await supabase
+    const baseRoomCode = String(room).includes('-br-') ? String(room).split('-br-')[0] : String(room);
+    let { data: meetingRow } = await supabase
       .from('meetings')
       .select('host_id, host_email')
       .eq('room_code', room)
       .maybeSingle();
 
-    if (meetingRow) {
-      const myEmail = (user.email || '').toLowerCase();
-      const isHost = meetingRow.host_id === user.id ||
-        (meetingRow.host_email || '').toLowerCase() === myEmail;
-      if (!isHost) {
-        return res.status(403).json({ error: 'Forbidden: only the meeting host can perform this action' });
-      }
+    if (!meetingRow && baseRoomCode !== room) {
+      const { data: parentRow } = await supabase
+        .from('meetings')
+        .select('host_id, host_email')
+        .eq('room_code', baseRoomCode)
+        .maybeSingle();
+      if (parentRow) meetingRow = parentRow;
+    }
+
+    if (!meetingRow) {
+      return res.status(403).json({ error: 'Forbidden: room host record not found' });
+    }
+
+    const myEmail = (user.email || '').toLowerCase();
+    const isHost =
+      (meetingRow.host_id && meetingRow.host_id === user.id) ||
+      (!meetingRow.host_id && (meetingRow.host_email || '').toLowerCase() === myEmail);
+
+    if (!isHost) {
+      return res.status(403).json({ error: 'Forbidden: only the meeting host can perform this action' });
     }
 
     const httpUrl = livekitUrl.replace(/^wss:\/\//i, 'https://').replace(/^ws:\/\//i, 'http://');
     const roomService = new RoomServiceClient(httpUrl, livekitApiKey, livekitApiSecret);
+
+    async function updateMetaField(patch) {
+      let current = {};
+      try {
+        const rooms = await roomService.listRooms([room]);
+        if (rooms?.[0]?.metadata) current = JSON.parse(rooms[0].metadata);
+      } catch {}
+      const next = { ...current, ...patch, hostId: user.id };
+      await roomService.updateRoomMetadata(room, JSON.stringify(next));
+      return next;
+    }
 
     if (action === 'mute_all') {
       const participants = await roomService.listParticipants(room);
@@ -63,8 +89,28 @@ export default async function handler(req, res) {
     }
 
     if (action === 'lock_room') {
-      await roomService.updateRoomMetadata(room, JSON.stringify({ locked: Boolean(locked) }));
-      return res.status(200).json({ ok: true, action: 'lock_room', locked: Boolean(locked) });
+      const meta = await updateMetaField({ locked: Boolean(locked) });
+      return res.status(200).json({ ok: true, action: 'lock_room', locked: Boolean(meta.locked) });
+    }
+
+    if (action === 'waiting_room') {
+      const meta = await updateMetaField({ waitingRoom: Boolean(enabled) });
+      return res.status(200).json({ ok: true, action: 'waiting_room', enabled: Boolean(meta.waitingRoom) });
+    }
+
+    if (action === 'admit_user') {
+      if (!identity) return res.status(400).json({ error: 'Missing participant identity' });
+      await roomService.updateParticipant(room, String(identity), {
+        metadata: JSON.stringify({ waiting: false, admitted: true }),
+        permission: { canPublish: true, canSubscribe: true, canPublishData: true },
+      });
+      return res.status(200).json({ ok: true, action: 'admit_user', identity });
+    }
+
+    if (action === 'kick_user') {
+      if (!identity) return res.status(400).json({ error: 'Missing participant identity' });
+      await roomService.removeParticipant(room, String(identity));
+      return res.status(200).json({ ok: true, action: 'kick_user', identity });
     }
 
     return res.status(400).json({ error: `Unknown action: ${action}` });
