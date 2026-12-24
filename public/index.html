@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#0a0a0b" />
+  <meta name="theme-color" content="#08090c" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -3284,6 +3284,257 @@
     .teams-modal, .tcal-modal, #chatMessagePopup, #incomingCallModal .icm-card {
       background: #121316 !important;
       border-color: rgba(14, 165, 164, 0.32) !important;
+    }
+
+
+    /* ================= v4.0.0: FULL STRUCTURAL REDESIGN (LEFT-RAIL APP SHELL) ================= */
+    :root {
+      --bg: #08090c;
+      --bg-card: #111318;
+      --bg-card-hover: #181b22;
+      --bg-input: #0a0b0e;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-green: rgba(56, 189, 248, 0.32);
+      --green: #0ea5e9;
+      --green-dark: #0284c7;
+      --green-soft: rgba(14, 165, 233, 0.14);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    body {
+      background: #08090c !important;
+      color: #f8fafc !important;
+    }
+
+    /* Desktop Left-Rail Workspace Shell */
+    #lobbyScreen:not(.hidden) {
+      display: grid !important;
+      grid-template-columns: 78px 1fr !important;
+      grid-template-rows: 58px 1fr !important;
+      grid-template-areas:
+        "rail header"
+        "rail main" !important;
+      padding: 0 !important;
+      gap: 0 !important;
+      height: 100dvh !important;
+      overflow: hidden !important;
+      background: #08090c !important;
+    }
+
+    /* Slim Top Utility Header */
+    .lobby-topbar {
+      grid-area: header !important;
+      margin: 0 !important;
+      border-radius: 0 !important;
+      border: none !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
+      background: rgba(12, 14, 18, 0.96) !important;
+      padding: 0 24px !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      box-shadow: none !important;
+      height: 58px !important;
+    }
+
+    /* Convert .topbar-nav into a Fixed Vertical Left Rail */
+    .lobby-brand {
+      display: contents !important;
+    }
+    .lobby-brand > span {
+      grid-area: header;
+      font-size: 17px !important;
+      font-weight: 800 !important;
+      letter-spacing: -0.02em !important;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .topbar-nav {
+      grid-area: rail !important;
+      position: fixed !important;
+      left: 0 !important;
+      top: 0 !important;
+      bottom: 0 !important;
+      width: 78px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: flex-start !important;
+      padding: 16px 8px !important;
+      gap: 8px !important;
+      border-radius: 0 !important;
+      border: none !important;
+      border-right: 1px solid rgba(255, 255, 255, 0.07) !important;
+      background: #0b0d11 !important;
+      z-index: 90 !important;
+    }
+    .topbar-nav::before {
+      content: "T";
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0ea5e9, #10b981);
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 19px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 20px rgba(14, 165, 233, 0.35);
+      flex-shrink: 0;
+    }
+    .nav-tab-btn {
+      width: 62px !important;
+      height: 56px !important;
+      flex-direction: column !important;
+      justify-content: center !important;
+      align-items: center !important;
+      padding: 6px 4px !important;
+      gap: 4px !important;
+      font-size: 10.5px !important;
+      font-weight: 600 !important;
+      border-radius: 12px !important;
+    }
+    .nav-tab-btn .ui-icon {
+      width: 19px !important;
+      height: 19px !important;
+      margin: 0 !important;
+    }
+    .nav-tab-btn.active {
+      background: rgba(14, 165, 233, 0.16) !important;
+      color: #38bdf8 !important;
+      border-color: rgba(56, 189, 248, 0.35) !important;
+    }
+
+    /* Main Workspace Scrollable Area */
+    #meetingsHubView,
+    #chatsHubView,
+    #calendarHubView {
+      grid-area: main !important;
+      height: calc(100dvh - 58px) !important;
+      min-height: 0 !important;
+      border-radius: 0 !important;
+      border: none !important;
+      margin: 0 !important;
+    }
+    #meetingsHubView {
+      overflow-y: auto !important;
+      padding: 24px 28px 36px !important;
+      gap: 20px !important;
+    }
+
+    /* Redesigned Hero Banner */
+    .hero-banner {
+      background:
+        radial-gradient(circle at 85% 20%, rgba(14, 165, 233, 0.22), transparent 52%),
+        linear-gradient(135deg, #12151c 0%, #0d1016 100%) !important;
+      border: 1px solid rgba(56, 189, 248, 0.22) !important;
+      border-radius: 20px !important;
+      padding: 32px 36px !important;
+    }
+    .hero-banner h1 { font-size: 30px !important; letter-spacing: -0.025em !important; }
+    .stats-strip { gap: 16px !important; }
+    .stat-card {
+      border-radius: 16px !important;
+      padding: 18px 20px !important;
+      background: #111318 !important;
+    }
+    .dash-card {
+      border-radius: 18px !important;
+      padding: 24px !important;
+      background: #111318 !important;
+    }
+    .recent-card {
+      border-radius: 18px !important;
+      background: #111318 !important;
+    }
+
+    /* Redesigned Auth Screen */
+    .auth-shell {
+      grid-template-columns: 1.05fr 0.95fr !important;
+      background: #08090c !important;
+    }
+    .auth-left {
+      background:
+        radial-gradient(circle at 15% 15%, rgba(14, 165, 233, 0.2), transparent 50%),
+        linear-gradient(160deg, #10131a 0%, #08090c 100%) !important;
+    }
+    .auth-right { background: #0b0d11 !important; }
+
+    /* Redesigned Chats Hub inside Main Area */
+    #chatsHubView {
+      grid-template-columns: 310px 1fr !important;
+      background: #090b0f !important;
+    }
+    .chat-sidebar {
+      background: #0d0f14 !important;
+      border-right: 1px solid rgba(255, 255, 255, 0.07) !important;
+    }
+    .hub-msg-row.self .hub-bubble {
+      background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 100%) !important;
+      border-color: rgba(56, 189, 248, 0.4) !important;
+      color: #ffffff !important;
+    }
+
+    /* Buttons */
+    .btn-green {
+      background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%) !important;
+      color: #ffffff !important;
+      border-radius: 12px !important;
+      box-shadow: 0 6px 20px rgba(14, 165, 233, 0.28) !important;
+    }
+    .btn-green:hover {
+      background: linear-gradient(135deg, #38bdf8 0%, #0ea5e9 100%) !important;
+    }
+
+    /* Mobile Responsive: Bottom Tab Bar instead of Left Rail */
+    @media (max-width: 768px) {
+      #lobbyScreen:not(.hidden) {
+        grid-template-columns: 1fr !important;
+        grid-template-rows: 56px 1fr !important;
+        grid-template-areas:
+          "header"
+          "main" !important;
+        padding-bottom: calc(66px + env(safe-area-inset-bottom)) !important;
+      }
+      .lobby-topbar {
+        padding: 0 12px !important;
+        height: 56px !important;
+        flex-direction: row !important;
+      }
+      .topbar-nav {
+        position: fixed !important;
+        left: 0 !important;
+        right: 0 !important;
+        top: auto !important;
+        bottom: 0 !important;
+        width: 100% !important;
+        height: calc(64px + env(safe-area-inset-bottom)) !important;
+        flex-direction: row !important;
+        justify-content: space-around !important;
+        padding: 6px 10px calc(6px + env(safe-area-inset-bottom)) !important;
+        border-right: none !important;
+        border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+      }
+      .topbar-nav::before { display: none !important; }
+      .nav-tab-btn {
+        flex: 1 !important;
+        width: auto !important;
+        height: 48px !important;
+      }
+      #meetingsHubView {
+        padding: 14px 14px 28px !important;
+      }
+      #chatsHubView {
+        grid-template-columns: 1fr !important;
+        height: calc(100dvh - 56px - 64px - env(safe-area-inset-bottom)) !important;
+      }
+      #calendarHubView {
+        height: calc(100dvh - 56px - 64px - env(safe-area-inset-bottom)) !important;
+      }
     }
 
   </style>
