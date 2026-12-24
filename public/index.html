@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#090b14" />
+  <meta name="theme-color" content="#0a0a0b" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -19,17 +19,17 @@
 
   <style>
     :root {
-      --bg: #090b14;
-      --bg-card: #111524;
-      --bg-card-hover: #171d31;
-      --bg-input: #070912;
-      --border: rgba(255, 255, 255, 0.08);
-      --border-green: rgba(99, 102, 241, 0.28);
-      --green: #6366f1;
-      --green-dark: #4f46e5;
-      --green-soft: rgba(99, 102, 241, 0.12);
-      --text: #f3f7f5;
-      --muted: #9aa4bf;
+      --bg: #0a0a0b;
+      --bg-card: #121316;
+      --bg-card-hover: #1a1c21;
+      --bg-input: #070809;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-green: rgba(14, 165, 164, 0.34);
+      --green: #0ea5a4;
+      --green-dark: #0d9488;
+      --green-soft: rgba(14, 165, 164, 0.14);
+      --text: #f8fafc;
+      --muted: #94a3b8;
       --danger: #ef4444;
       --amber: #f59e0b;
     }
@@ -133,8 +133,8 @@
     .auth-left {
       padding: 44px 42px;
       background:
-        radial-gradient(circle at 12% 8%, rgba(99, 102, 241, 0.22), transparent 52%),
-        linear-gradient(160deg, #12172e 0%, #0a0d18 100%);
+        radial-gradient(circle at 12% 8%, rgba(14, 165, 164, 0.22), transparent 52%),
+        linear-gradient(160deg, #16181d 0%, #0a0d18 100%);
       border-right: 1px solid var(--border);
       display: flex;
       flex-direction: column;
@@ -148,7 +148,7 @@
       gap: 8px;
       padding: 6px 12px;
       border-radius: 999px;
-      background: rgba(99, 102, 241, 0.1);
+      background: rgba(14, 165, 164, 0.1);
       border: 1px solid var(--border-green);
       color: var(--green);
       font-size: 12px;
@@ -220,7 +220,7 @@
       display: flex;
       flex-direction: column;
       justify-content: center;
-      background: #0d111e;
+      background: #0f1013;
     }
     .brand-title { text-align: center; font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
     .brand-sub { text-align: center; font-size: 13.5px; color: var(--muted); margin-top: 6px; margin-bottom: 26px; }
@@ -279,7 +279,7 @@
       cursor: pointer;
       transition: background 0.15s ease, transform 0.1s ease;
     }
-    .btn-green:hover { background: #818cf8; }
+    .btn-green:hover { background: #2dd4bf; }
     .btn-green:active { transform: scale(0.985); }
 
     .btn-outline-green {
@@ -293,7 +293,7 @@
       cursor: pointer;
       white-space: nowrap;
     }
-    .btn-outline-green:hover { background: rgba(99, 102, 241, 0.22); }
+    .btn-outline-green:hover { background: rgba(14, 165, 164, 0.22); }
 
     .auth-toggle-btn { background: none; border: none; color: var(--muted); font-size: 13px; cursor: pointer; margin-top: 16px; text-align: center; }
     .auth-toggle-btn:hover { color: var(--text); }
@@ -330,7 +330,7 @@
       cursor: pointer;
       transition: background 0.15s ease;
     }
-    .guest-btn:hover { background: rgba(99, 102, 241, 0.22); }
+    .guest-btn:hover { background: rgba(14, 165, 164, 0.22); }
     .auth-method-choice {
       display: flex;
       gap: 8px;
@@ -364,11 +364,11 @@
       padding: 10px;
       border-radius: 10px;
       border: 1.5px dashed var(--border-green);
-      background: rgba(99, 102, 241, 0.04);
+      background: rgba(14, 165, 164, 0.04);
       cursor: pointer;
       margin-bottom: 14px;
     }
-    .guest-avatar-row:hover { background: rgba(99, 102, 241, 0.1); }
+    .guest-avatar-row:hover { background: rgba(14, 165, 164, 0.1); }
 
     /* ================= MFA / GOOGLE AUTHENTICATOR ================= */
     .mfa-box {
@@ -441,7 +441,7 @@
       width: 34px;
       height: 34px;
       border-radius: 50%;
-      background: linear-gradient(135deg, #6366f1, #3b82f6);
+      background: linear-gradient(135deg, #0ea5a4, #0284c7);
       color: #ffffff;
       font-weight: 800;
       font-size: 13px;
@@ -458,8 +458,8 @@
       padding: 32px 36px;
       border-radius: 18px;
       background:
-        radial-gradient(circle at 12% 20%, rgba(99, 102, 241, 0.18), transparent 48%),
-        linear-gradient(135deg, #12172e 0%, #0f1424 100%);
+        radial-gradient(circle at 12% 20%, rgba(14, 165, 164, 0.18), transparent 48%),
+        linear-gradient(135deg, #16181d 0%, #0f1424 100%);
       border: 1px solid var(--border-green);
       margin-bottom: 18px;
       display: flex;
@@ -472,7 +472,7 @@
       display: inline-block;
       padding: 5px 12px;
       border-radius: 999px;
-      background: rgba(99, 102, 241, 0.1);
+      background: rgba(14, 165, 164, 0.1);
       border: 1px solid var(--border-green);
       color: var(--green);
       font-size: 11px;
@@ -552,20 +552,20 @@
       padding: 12px;
       border-radius: 12px;
       border: 1.5px dashed var(--border-green);
-      background: rgba(99, 102, 241, 0.04);
+      background: rgba(14, 165, 164, 0.04);
       cursor: pointer;
       transition: background 0.15s ease, border-color 0.15s ease;
       margin-top: auto;
     }
     .profile-upload-zone:hover, .profile-upload-zone.dragover {
-      background: rgba(99, 102, 241, 0.12);
+      background: rgba(14, 165, 164, 0.12);
       border-color: var(--green);
     }
     .avatar-lg-preview {
       width: 54px;
       height: 54px;
       border-radius: 50%;
-      background: linear-gradient(135deg, #6366f1, #3b82f6);
+      background: linear-gradient(135deg, #0ea5a4, #0284c7);
       color: #ffffff;
       font-weight: 800;
       font-size: 18px;
@@ -670,7 +670,7 @@
       background: var(--green-soft);
       color: var(--green);
       border-color: var(--border-green);
-      box-shadow: inset 0 1px 0 rgba(99, 102, 241, 0.25);
+      box-shadow: inset 0 1px 0 rgba(14, 165, 164, 0.25);
     }
 
     #chatsHubView {
@@ -681,8 +681,8 @@
       min-height: 560px;
       border-radius: 18px;
       overflow: hidden;
-      border: 1px solid rgba(99, 102, 241, 0.22);
-      background: #0c101d;
+      border: 1px solid rgba(14, 165, 164, 0.22);
+      background: #0e0f12;
       box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55);
     }
 
@@ -701,12 +701,12 @@
     }
     .chat-sidebar-list::-webkit-scrollbar-thumb:hover,
     .hub-messages-area::-webkit-scrollbar-thumb:hover {
-      background: rgba(99, 102, 241, 0.4);
+      background: rgba(14, 165, 164, 0.4);
     }
 
     /* Left Chat Sidebar */
     .chat-sidebar {
-      background: linear-gradient(180deg, #0a0e1a 0%, #080b15 100%);
+      background: linear-gradient(180deg, #0c0d10 0%, #090a0c 100%);
       border-right: 1px solid var(--border);
       display: flex;
       flex-direction: column;
@@ -754,8 +754,8 @@
     }
     .chat-sidebar-search input:focus {
       border-color: var(--green);
-      background: #070912;
-      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+      background: #070809;
+      box-shadow: 0 0 0 3px rgba(14, 165, 164, 0.12);
     }
     .chat-sidebar-list {
       flex: 1;
@@ -789,8 +789,8 @@
       background: rgba(255, 255, 255, 0.035);
     }
     .chat-thread-item.active {
-      background: linear-gradient(90deg, rgba(99, 102, 241, 0.14) 0%, rgba(99, 102, 241, 0.06) 100%);
-      border-color: rgba(99, 102, 241, 0.28);
+      background: linear-gradient(90deg, rgba(14, 165, 164, 0.14) 0%, rgba(14, 165, 164, 0.06) 100%);
+      border-color: rgba(14, 165, 164, 0.28);
     }
     .chat-thread-item.active::before {
       content: "";
@@ -806,7 +806,7 @@
       width: 40px;
       height: 40px;
       border-radius: 50%;
-      background: linear-gradient(135deg, #6366f1, #3b82f6);
+      background: linear-gradient(135deg, #0ea5a4, #0284c7);
       color: #ffffff;
       font-weight: 800;
       font-size: 13px;
@@ -818,7 +818,7 @@
     }
     .thread-avatar.group {
       border-radius: 12px;
-      background: linear-gradient(135deg, #4f46e5, #3730a3);
+      background: linear-gradient(135deg, #0d9488, #115e59);
       color: #ecfdf5;
     }
     .thread-meta { flex: 1; min-width: 0; }
@@ -864,7 +864,7 @@
       font-weight: 800;
       padding: 2px 7px;
       border-radius: 999px;
-      box-shadow: 0 2px 8px rgba(99, 102, 241, 0.4);
+      box-shadow: 0 2px 8px rgba(14, 165, 164, 0.4);
     }
 
     /* Right Active Conversation Pane */
@@ -873,8 +873,8 @@
       flex-direction: column;
       min-height: 0;
       background:
-        radial-gradient(circle at 85% 15%, rgba(99, 102, 241, 0.045), transparent 45%),
-        #0c101e;
+        radial-gradient(circle at 85% 15%, rgba(14, 165, 164, 0.045), transparent 45%),
+        #0e0f12;
     }
     .chat-main-header {
       padding: 14px 20px;
@@ -940,8 +940,8 @@
 
     .pinned-banner {
       padding: 9px 20px;
-      background: linear-gradient(90deg, rgba(99, 102, 241, 0.11), rgba(99, 102, 241, 0.04));
-      border-bottom: 1px solid rgba(99, 102, 241, 0.25);
+      background: linear-gradient(90deg, rgba(14, 165, 164, 0.11), rgba(14, 165, 164, 0.04));
+      border-bottom: 1px solid rgba(14, 165, 164, 0.25);
       font-size: 12px;
       display: flex;
       align-items: center;
@@ -991,8 +991,8 @@
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
     }
     .hub-msg-row.self .hub-bubble {
-      background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(59, 130, 246, 0.16));
-      border-color: rgba(99, 102, 241, 0.35);
+      background: linear-gradient(135deg, rgba(14, 165, 164, 0.2), rgba(2, 132, 199, 0.16));
+      border-color: rgba(14, 165, 164, 0.35);
       border-radius: 14px 14px 4px 14px;
     }
     .hub-msg-actions {
@@ -1031,15 +1031,15 @@
     }
     .msg-reaction-pill {
       font-size: 11.5px;
-      background: rgba(99, 102, 241, 0.12);
-      border: 1px solid rgba(99, 102, 241, 0.3);
+      background: rgba(14, 165, 164, 0.12);
+      border: 1px solid rgba(14, 165, 164, 0.3);
       color: var(--text);
       padding: 2px 8px;
       border-radius: 999px;
       cursor: pointer;
       transition: background 0.14s ease;
     }
-    .msg-reaction-pill:hover { background: rgba(99, 102, 241, 0.24); }
+    .msg-reaction-pill:hover { background: rgba(14, 165, 164, 0.24); }
 
     /* Forward bar */
     .forward-bar {
@@ -1066,7 +1066,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      background: #070912;
+      background: #070809;
       border: 1px solid var(--border);
       border-radius: 13px;
       padding: 6px 8px;
@@ -1074,7 +1074,7 @@
     }
     .hub-composer-row:focus-within {
       border-color: var(--green);
-      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+      box-shadow: 0 0 0 3px rgba(14, 165, 164, 0.12);
     }
     .hub-composer-row label.ctrl-btn {
       border: none;
@@ -1104,7 +1104,8 @@
       padding: 8px 18px !important;
       font-size: 13px;
     }
-    .hub-composer-meta {
+    .hub-composer-meta { display: none !important; }
+    .hub-composer-meta-unused {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -1127,8 +1128,8 @@
       margin: 12px 20px 0;
       padding: 13px 15px;
       border-radius: 12px;
-      background: linear-gradient(135deg, rgba(99, 102, 241, 0.12), rgba(59, 130, 246, 0.07));
-      border: 1px solid rgba(99, 102, 241, 0.3);
+      background: linear-gradient(135deg, rgba(14, 165, 164, 0.12), rgba(2, 132, 199, 0.07));
+      border: 1px solid rgba(14, 165, 164, 0.3);
       font-size: 12.5px;
       line-height: 1.55;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
@@ -1153,7 +1154,7 @@
       flex: 1;
     }
     .media-card {
-      background: #151b2e;
+      background: #181a1f;
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 10px;
@@ -1187,8 +1188,8 @@
       flex: 1;
       height: calc(100dvh - 96px);
       min-height: 580px;
-      background: #0c101d;
-      border: 1px solid rgba(99, 102, 241, 0.22);
+      background: #0e0f12;
+      border: 1px solid rgba(14, 165, 164, 0.22);
       border-radius: 18px;
       overflow: hidden;
       box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55);
@@ -1243,7 +1244,7 @@
       flex: 1;
       overflow: auto;
       position: relative;
-      background: #090c17;
+      background: #0b0c0e;
     }
     .tcal-header-row {
       display: grid;
@@ -1264,7 +1265,7 @@
       color: var(--muted);
     }
     .tcal-day-head.today {
-      background: rgba(99, 102, 241, 0.08);
+      background: rgba(14, 165, 164, 0.08);
       color: var(--green);
     }
     .tcal-day-num {
@@ -1322,13 +1323,13 @@
       border-bottom: none;
     }
     .tcal-quarter:hover {
-      background: rgba(99, 102, 241, 0.14);
+      background: rgba(14, 165, 164, 0.14);
     }
     .tcal-event-block {
       position: absolute;
       left: 4px;
       right: 4px;
-      background: linear-gradient(135deg, rgba(99, 102, 241, 0.24), rgba(59, 130, 246, 0.2));
+      background: linear-gradient(135deg, rgba(14, 165, 164, 0.24), rgba(2, 132, 199, 0.2));
       border: 1px solid var(--border-green);
       border-left: 3px solid var(--green);
       border-radius: 8px;
@@ -1341,7 +1342,7 @@
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
     }
     .tcal-event-block:hover {
-      background: linear-gradient(135deg, rgba(99, 102, 241, 0.34), rgba(59, 130, 246, 0.28));
+      background: linear-gradient(135deg, rgba(14, 165, 164, 0.34), rgba(2, 132, 199, 0.28));
     }
     .tcal-event-block strong { display: block; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .tcal-event-block span { font-size: 10px; color: #b8c2dc; }
@@ -1361,7 +1362,7 @@
     .tcal-modal {
       width: 100%;
       max-width: 480px;
-      background: #101526;
+      background: #141519;
       border: 1px solid var(--border-green);
       border-radius: 16px;
       padding: 22px;
@@ -1386,7 +1387,7 @@
       bottom: 24px;
       width: 340px;
       max-width: calc(100vw - 32px);
-      background: #11172a;
+      background: #14161a;
       border: 1px solid var(--green);
       border-left: 4px solid var(--green);
       border-radius: 14px;
@@ -1415,7 +1416,7 @@
       height: 9px;
       border-radius: 50%;
       background: #10b981;
-      border: 1.5px solid #0a0e1a;
+      border: 1.5px solid #0c0d10;
       flex-shrink: 0;
       box-shadow: 0 0 6px rgba(16, 185, 129, 0.55);
     }
@@ -1435,13 +1436,19 @@
       color: var(--muted);
     }
     .status-picker select {
-      background: transparent;
+      background: #000000;
       border: none;
-      color: var(--text);
+      color: #ffffff;
       font-size: 11.5px;
       font-weight: 600;
       outline: none;
       cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    .status-picker select option {
+      background: #000000;
+      color: #ffffff;
     }
 
     .typing-indicator {
@@ -1492,7 +1499,7 @@
     .teams-modal {
       width: 100%;
       max-width: 520px;
-      background: #101526;
+      background: #141519;
       border: 1px solid var(--border-green);
       border-radius: 16px;
       padding: 20px;
@@ -1513,7 +1520,7 @@
 
     /* Polls */
     .poll-card {
-      background: #151b2e;
+      background: #181a1f;
       border: 1px solid var(--border-green);
       border-radius: 12px;
       padding: 12px;
@@ -1537,7 +1544,7 @@
       transition: all 0.14s ease;
     }
     .poll-option-btn:hover { border-color: var(--green); background: var(--green-soft); }
-    .poll-option-btn.voted { border-color: var(--green); background: rgba(99, 102, 241, 0.2); color: var(--green); font-weight: 600; }
+    .poll-option-btn.voted { border-color: var(--green); background: rgba(14, 165, 164, 0.2); color: var(--green); font-weight: 600; }
 
     /* Whiteboard */
     .wb-toolbar {
@@ -1566,7 +1573,7 @@
       top: 16px;
       right: 16px;
       z-index: 260;
-      background: #11172a;
+      background: #14161a;
       border: 1px solid var(--amber);
       border-left: 4px solid var(--amber);
       border-radius: 12px;
@@ -1596,7 +1603,7 @@
       padding: 10px 18px;
       border-radius: 12px;
       background: rgba(8, 11, 22, 0.88);
-      border: 1px solid rgba(99, 102, 241, 0.35);
+      border: 1px solid rgba(14, 165, 164, 0.35);
       backdrop-filter: blur(10px);
       color: #f3f7f5;
       font-size: 14.5px;
@@ -1635,7 +1642,7 @@
       margin: 6px 0;
     }
     .star-btn {
-      background: #151b2e;
+      background: #181a1f;
       border: 1px solid var(--border);
       color: #64748b;
       font-size: 26px;
@@ -1671,7 +1678,7 @@
       transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
     }
     .dash-card:hover, .stat-card:hover {
-      border-color: rgba(99, 102, 241, 0.32);
+      border-color: rgba(14, 165, 164, 0.32);
       box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
       transform: translateY(-1px);
     }
@@ -1688,7 +1695,7 @@
       height: 100dvh;
       width: 100vw;
       overflow: hidden;
-      background: #060810;
+      background: #050607;
       padding-bottom: 76px;
       display: flex;
     }
@@ -1710,7 +1717,7 @@
       position: relative;
       aspect-ratio: 16 / 9;
       border-radius: 16px;
-      background: #111524;
+      background: #121316;
       border: 2px solid var(--border);
       overflow: hidden;
       display: flex;
@@ -1720,7 +1727,7 @@
     }
     .video-tile.speaking {
       border-color: var(--green);
-      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.28);
+      box-shadow: 0 0 0 3px rgba(14, 165, 164, 0.28);
     }
     /* Presenter / Screen-Share Spotlight Layout */
     #videoGrid.has-screen-share {
@@ -1742,7 +1749,7 @@
       max-height: 76vh;
       background: #000;
       border-color: var(--green);
-      box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.25);
+      box-shadow: 0 0 0 2px rgba(14, 165, 164, 0.25);
     }
     #videoGrid.has-screen-share .video-tile.screen-share video.screen-video {
       width: 100%;
@@ -1815,7 +1822,7 @@
       width: 96px;
       height: 96px;
       border-radius: 50%;
-      background: linear-gradient(135deg, #6366f1, #3b82f6);
+      background: linear-gradient(135deg, #0ea5a4, #0284c7);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1823,7 +1830,7 @@
       font-weight: 800;
       color: #ffffff;
       overflow: hidden;
-      border: 3px solid rgba(99, 102, 241, 0.45);
+      border: 3px solid rgba(14, 165, 164, 0.45);
       box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
     }
     .avatar-circle img { width: 100%; height: 100%; object-fit: cover; }
@@ -1850,7 +1857,7 @@
       border-radius: 999px;
       font-size: 11px;
       font-weight: 700;
-      background: rgba(99, 102, 241, 0.2);
+      background: rgba(14, 165, 164, 0.2);
       color: var(--green);
     }
     .tile-mic-badge.muted {
@@ -1869,7 +1876,7 @@
       padding: 4px 10px;
       border-radius: 999px;
       background: #f59e0b;
-      color: #060810;
+      color: #050607;
       font-size: 12px;
       font-weight: 700;
       display: none;
@@ -1912,7 +1919,7 @@
       gap: 8px;
       padding: 8px 12px;
       border-bottom: 1px solid var(--border);
-      background: rgba(99, 102, 241, 0.04);
+      background: rgba(14, 165, 164, 0.04);
       font-size: 12px;
     }
     .chat-target-bar label { color: var(--muted); white-space: nowrap; }
@@ -1929,7 +1936,7 @@
     .chat-target-select:focus { border-color: var(--green); }
 
     .chat-msg {
-      background: #171d30;
+      background: #1c1f25;
       padding: 8px 10px;
       border-radius: 10px;
       font-size: 13px;
@@ -1937,7 +1944,7 @@
       word-break: break-word;
     }
     .chat-msg.self {
-      background: rgba(99, 102, 241, 0.18);
+      background: rgba(14, 165, 164, 0.18);
       border: 1px solid var(--border-green);
       align-self: flex-end;
     }
@@ -1979,7 +1986,7 @@
       justify-content: space-between;
       padding: 8px 10px;
       border-radius: 10px;
-      background: #171d30;
+      background: #1c1f25;
       font-size: 13px;
       gap: 8px;
     }
@@ -1993,11 +2000,11 @@
       font-weight: 600;
       cursor: pointer;
     }
-    .p-dm-btn:hover { background: rgba(99, 102, 241, 0.25); }
+    .p-dm-btn:hover { background: rgba(14, 165, 164, 0.25); }
 
     /* AI Transcript Drawer items */
     .transcript-line {
-      background: #171d30;
+      background: #1c1f25;
       border-left: 2px solid var(--green);
       padding: 8px 10px;
       border-radius: 6px;
@@ -2006,7 +2013,7 @@
     }
     .transcript-line .t-meta { font-size: 11px; color: var(--green); font-weight: 600; margin-bottom: 2px; }
     .ai-summary-box {
-      background: rgba(99, 102, 241, 0.08);
+      background: rgba(14, 165, 164, 0.08);
       border: 1px solid var(--border-green);
       border-radius: 10px;
       padding: 12px;
@@ -2050,7 +2057,7 @@
       gap: 7px;
       padding: 7px 11px;
       border-radius: 999px;
-      background: #151b2e;
+      background: #181a1f;
       border: 1px solid var(--border);
       color: var(--text);
       font-size: 12px;
@@ -2067,7 +2074,7 @@
       padding: 8px 10px;
       border-radius: 10px;
       border: 1px solid var(--border);
-      background: #171d30;
+      background: #1c1f25;
       color: var(--text);
       font-size: 12px;
       font-weight: 500;
@@ -2111,7 +2118,7 @@
       gap: 6px;
       padding: 8px 10px;
       border-radius: 14px;
-      background: #111524;
+      background: #121316;
       border: 1px solid var(--border);
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
       z-index: 60;
@@ -2295,8 +2302,8 @@
     /* 1. LOGIN / AUTH SCREEN — Balanced split-screen, centered form card */
     #authScreen {
       background:
-        radial-gradient(circle at 18% 15%, rgba(99, 102, 241, 0.14), transparent 45%),
-        radial-gradient(circle at 85% 85%, rgba(59, 130, 246, 0.1), transparent 45%),
+        radial-gradient(circle at 18% 15%, rgba(14, 165, 164, 0.14), transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(2, 132, 199, 0.1), transparent 45%),
         var(--bg);
     }
     .auth-shell {
@@ -2319,7 +2326,7 @@
       padding: 48px 52px;
       align-items: center;
       justify-content: center;
-      background: #0c101d;
+      background: #0e0f12;
     }
     .auth-right > * {
       width: 100%;
@@ -2450,7 +2457,7 @@
       padding: 0 20px;
       height: 76px;
       background: rgba(10, 13, 24, 0.96);
-      border-top: 1px solid rgba(99, 102, 241, 0.16);
+      border-top: 1px solid rgba(14, 165, 164, 0.16);
       box-shadow: 0 -10px 32px rgba(0, 0, 0, 0.5);
     }
     .controls-center {
@@ -2476,7 +2483,7 @@
       min-width: 220px;
       padding: 8px;
       border-radius: 14px;
-      background: #101526;
+      background: #141519;
       border: 1px solid var(--border-green);
       box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65);
       z-index: 80;
@@ -2505,7 +2512,7 @@
       transition: background 0.13s ease, color 0.13s ease;
     }
     .toolbar-menu-item:hover {
-      background: rgba(99, 102, 241, 0.1);
+      background: rgba(14, 165, 164, 0.1);
       color: var(--green);
     }
     .toolbar-menu-item.active {
@@ -2540,7 +2547,7 @@
     input:-webkit-autofill:hover,
     input:-webkit-autofill:focus,
     input:-webkit-autofill:active {
-      -webkit-box-shadow: 0 0 0 1000px #070912 inset !important;
+      -webkit-box-shadow: 0 0 0 1000px #070809 inset !important;
       -webkit-text-fill-color: #f3f7f5 !important;
       caret-color: #f3f7f5 !important;
       transition: background-color 5000s ease-in-out 0s;
@@ -2629,8 +2636,8 @@
 
     /* ================= v2: PROFESSIONAL CHATS, AUTO-STATUS & DIAL-IN ================= */
     #chatsHubView {
-      border: 1px solid rgba(99, 102, 241, 0.2);
-      background: #0b0f1c;
+      border: 1px solid rgba(14, 165, 164, 0.2);
+      background: #0d0e11;
     }
     .chat-sidebar-head {
       padding: 16px 16px 12px;
@@ -2655,8 +2662,8 @@
       box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
     }
     .hub-msg-row.self .hub-bubble {
-      background: linear-gradient(135deg, rgba(99, 102, 241, 0.24), rgba(59, 130, 246, 0.18));
-      border-color: rgba(99, 102, 241, 0.4);
+      background: linear-gradient(135deg, rgba(14, 165, 164, 0.24), rgba(2, 132, 199, 0.18));
+      border-color: rgba(14, 165, 164, 0.4);
     }
     .chat-header-menu-btn {
       position: relative;
@@ -2678,7 +2685,7 @@
       gap: 8px;
       padding: 10px 12px;
       border-bottom: 1px solid var(--border);
-      background: rgba(99, 102, 241, 0.06);
+      background: rgba(14, 165, 164, 0.06);
     }
     .dial-in-bar input {
       flex: 1;
@@ -2702,18 +2709,18 @@
       cursor: pointer;
       white-space: nowrap;
     }
-    .dial-in-bar button:hover { background: #818cf8; }
+    .dial-in-bar button:hover { background: #2dd4bf; }
 
 
     /* ================= v1.2: WHATSAPP / TELEGRAM STYLE CHATS ================= */
     #chatsHubView {
-      background: #0b0f1c;
+      background: #0d0e11;
       border-radius: 16px;
     }
     .hub-messages-area {
       background:
-        radial-gradient(circle at 20% 20%, rgba(99, 102, 241, 0.05), transparent 50%),
-        #090c17;
+        radial-gradient(circle at 20% 20%, rgba(14, 165, 164, 0.05), transparent 50%),
+        #0b0c0e;
       padding: 16px 20px;
       gap: 6px;
     }
@@ -2726,15 +2733,15 @@
     .hub-bubble {
       padding: 8px 12px 6px;
       border-radius: 14px 14px 14px 4px;
-      background: #171d31;
+      background: #1c1f25;
       border: 1px solid rgba(255, 255, 255, 0.06);
       font-size: 14px;
       line-height: 1.42;
       min-width: 84px;
     }
     .hub-msg-row.self .hub-bubble {
-      background: linear-gradient(135deg, #4f46e5, #4338ca);
-      border-color: rgba(129, 140, 248, 0.35);
+      background: linear-gradient(135deg, #0d9488, #0f766e);
+      border-color: rgba(45, 212, 191, 0.35);
       color: #ffffff;
       border-radius: 14px 14px 4px 14px;
     }
@@ -2769,12 +2776,12 @@
     }
     .hub-composer {
       padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
-      background: #0d111e;
+      background: #0f1013;
     }
     .hub-composer-row {
       border-radius: 999px;
       padding: 5px 6px 5px 10px;
-      background: #151b2e;
+      background: #181a1f;
     }
     .hub-composer #hubSendBtn {
       border-radius: 999px !important;
@@ -2803,7 +2810,7 @@
       padding: 10px 12px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 12px;
-      color: #a5b4fc;
+      color: #5eead4;
       word-break: break-all;
       user-select: all;
     }
@@ -2944,7 +2951,7 @@
         padding: 8px 10px calc(10px + env(safe-area-inset-bottom)) !important;
         gap: 6px !important;
         background: rgba(9, 11, 20, 0.96) !important;
-        border-top: 1px solid rgba(99, 102, 241, 0.25) !important;
+        border-top: 1px solid rgba(14, 165, 164, 0.25) !important;
       }
       .controls-left {
         width: 100%;
@@ -3034,7 +3041,7 @@
       bottom: 24px;
       width: 340px;
       max-width: calc(100vw - 32px);
-      background: #11172a;
+      background: #14161a;
       border: 1px solid var(--border-green);
       border-left: 4px solid var(--green);
       border-radius: 14px;
@@ -3078,7 +3085,7 @@
     .icm-card {
       width: 100%;
       max-width: 380px;
-      background: #101526;
+      background: #141519;
       border: 1px solid #10b981;
       border-radius: 20px;
       padding: 28px 24px;
@@ -3139,6 +3146,145 @@
     .nav-tab-btn .ui-icon,
     .toolbar-menu-item .ui-icon { margin-right: 2px; }
     .eye-btn .ui-icon { width: 17px; height: 17px; }
+
+
+    /* ================= v2.4.0: CHAT EMOJI PICKER & HOLD-TO-REACT ================= */
+    .chat-emoji-wrap { position: relative; display: inline-flex; }
+    .chat-emoji-popover {
+      position: absolute;
+      bottom: 48px;
+      left: 0;
+      background: #141519;
+      border: 1px solid var(--border-green);
+      border-radius: 14px;
+      padding: 10px;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65);
+      z-index: 120;
+    }
+    .chat-emoji-item {
+      background: transparent;
+      border: none;
+      font-size: 20px;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.12s ease, transform 0.12s ease;
+    }
+    .chat-emoji-item:hover {
+      background: rgba(14, 165, 164, 0.22);
+      transform: scale(1.12);
+    }
+
+    #holdReactionMenu {
+      position: fixed;
+      transform: translate(-50%, -100%);
+      background: #14161a;
+      border: 1px solid var(--border-green);
+      border-radius: 999px;
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.72);
+      z-index: 700;
+      animation: slideInPopup 0.15s ease-out;
+    }
+    #holdReactionMenu button {
+      background: transparent;
+      border: none;
+      font-size: 22px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+    #holdReactionMenu button:hover {
+      background: rgba(14, 165, 164, 0.25);
+      transform: scale(1.18);
+    }
+
+
+    /* ================= v3.0.0: EXECUTIVE OBSIDIAN & TEAL REDESIGN ================= */
+    body {
+      background: #0a0a0b;
+      color: #f8fafc;
+      letter-spacing: -0.01em;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    .lobby-topbar {
+      background: rgba(14, 15, 18, 0.92) !important;
+      border: 1px solid rgba(255, 255, 255, 0.08) !important;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+    }
+    .hero-banner {
+      background:
+        radial-gradient(circle at 8% 15%, rgba(14, 165, 164, 0.2), transparent 50%),
+        linear-gradient(135deg, #14161a 0%, #0d0e11 100%) !important;
+      border: 1px solid rgba(14, 165, 164, 0.28) !important;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+    }
+    .dash-card, .recent-card, .stat-card {
+      background: #121316 !important;
+      border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    }
+    .dash-card:hover, .stat-card:hover {
+      border-color: rgba(14, 165, 164, 0.4) !important;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42) !important;
+    }
+    .btn-green {
+      background: linear-gradient(135deg, #0ea5a4 0%, #0d9488 100%) !important;
+      color: #ffffff !important;
+      box-shadow: 0 6px 18px rgba(14, 165, 164, 0.28);
+    }
+    .btn-green:hover {
+      background: linear-gradient(135deg, #14b8b6 0%, #0ea5a4 100%) !important;
+      box-shadow: 0 8px 22px rgba(14, 165, 164, 0.38);
+    }
+    .hub-msg-row.self .hub-bubble {
+      background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%) !important;
+      border-color: rgba(45, 212, 191, 0.35) !important;
+      color: #ffffff !important;
+    }
+    .chat-sidebar, .chat-main, #chatsHubView, #calendarHubView {
+      border-color: rgba(255, 255, 255, 0.09) !important;
+    }
+    .meeting-controls-bar {
+      background: rgba(10, 10, 11, 0.96) !important;
+      border-top: 1px solid rgba(255, 255, 255, 0.09) !important;
+    }
+    .ctrl-btn {
+      background: #17191d !important;
+      border-color: rgba(255, 255, 255, 0.09) !important;
+    }
+    .ctrl-btn:hover {
+      background: #202329 !important;
+      border-color: rgba(14, 165, 164, 0.4) !important;
+    }
+    .ctrl-btn.active {
+      background: #0ea5a4 !important;
+      border-color: #14b8b6 !important;
+      color: #ffffff !important;
+    }
+    .ctrl-btn.danger {
+      background: #dc2626 !important;
+      border-color: #ef4444 !important;
+    }
+    .teams-modal, .tcal-modal, #chatMessagePopup, #incomingCallModal .icm-card {
+      background: #121316 !important;
+      border-color: rgba(14, 165, 164, 0.32) !important;
+    }
 
   </style>
   <script type="module">
@@ -3261,7 +3407,7 @@
           </p>
 
           <label class="guest-avatar-row" for="guestAvatarFileInput">
-            <div class="avatar-mini" id="guestAvatarPreview" style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#3b82f6);color:#ffffff;font-weight:800;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;">?</div>
+            <div class="avatar-mini" id="guestAvatarPreview" style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#0ea5a4,#0284c7);color:#ffffff;font-weight:800;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;">?</div>
             <div style="text-align:left;">
               <strong style="display:block;font-size:12.5px;color:var(--text);">Upload Profile Picture</strong>
               <span style="font-size:11px;color:var(--muted);">Optional · shown when camera is off</span>
@@ -3546,7 +3692,11 @@
           <div class="hub-composer-row">
             <label class="ctrl-btn" for="chatFileAttachInput" title="Attach file or photo" style="cursor:pointer;"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></label>
             <input id="chatFileAttachInput" type="file" class="hidden" />
-            <textarea id="hubChatInput" rows="1" placeholder="Type a message, :smile:, or @everyone..."></textarea>
+            <div class="chat-emoji-wrap">
+              <button type="button" class="ctrl-btn" id="chatEmojiToggleBtn" title="Insert emoji" style="padding:7px 9px;border:none;background:transparent;"><svg class="ui-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg></button>
+              <div id="chatEmojiPopover" class="chat-emoji-popover hidden"></div>
+            </div>
+            <textarea id="hubChatInput" rows="1" placeholder="Type a message..."></textarea>
             <button type="button" class="ctrl-btn" id="chatVoiceNoteBtn" title="Record & send a voice note" style="padding:8px 10px;"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></button>
             <button type="button" class="btn-green" id="hubSendBtn" style="width:auto;padding:10px 18px;">Send</button>
           </div>
@@ -3725,7 +3875,7 @@
           <button type="button" class="ctrl-btn" id="closeWhiteboardBtn" style="padding:4px 8px;">✕</button>
         </div>
         <div class="wb-toolbar">
-          <label style="font-size:12px;color:var(--muted);">Color: <input type="color" id="wbColorInput" value="#6366f1" /></label>
+          <label style="font-size:12px;color:var(--muted);">Color: <input type="color" id="wbColorInput" value="#0ea5a4" /></label>
           <label style="font-size:12px;color:var(--muted);">Size: <input type="range" id="wbSizeInput" min="1" max="16" value="4" /></label>
           <button type="button" class="ctrl-btn" id="wbClearBtn"><svg class="ui-icon xs" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg> Clear Board</button>
           <button type="button" class="ctrl-btn" id="wbDownloadBtn"><svg class="ui-icon xs" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Save PNG</button>
@@ -4263,8 +4413,8 @@
           gCanvas.height = 720;
           const gCtx = gCanvas.getContext('2d');
           const grad = gCtx.createLinearGradient(0, 0, 1280, 720);
-          grad.addColorStop(0, '#312e81');
-          grad.addColorStop(0.5, '#12172e');
+          grad.addColorStop(0, '#134e4a');
+          grad.addColorStop(0.5, '#16181d');
           grad.addColorStop(1, '#0f172a');
           gCtx.fillStyle = grad;
           gCtx.fillRect(0, 0, 1280, 720);
@@ -6014,7 +6164,7 @@
                 : `<span class="read-receipt${m.read ? ' read' : ''}" title="${m.read ? 'Read' : 'Sent'}">${m.read ? '✓✓' : '✓'}</span>`;
 
           const waTimeHtml = `<span class="wa-meta-inline">${m.edited ? 'edited ' : ''}${escapeHtml(m.time || '')}${m.reminder ? ` ⏰` : ''} ${statusIcon}</span>`;
-          bubble.innerHTML = escapeHtml(m.text || '').replace(/@everyone/g, '<strong style="color:#a5b4fc;">@everyone</strong>') + waTimeHtml;
+          bubble.innerHTML = escapeHtml(m.text || '').replace(/@everyone/g, '<strong style="color:#5eead4;">@everyone</strong>') + waTimeHtml;
 
           if (m.file) {
             const fBox = document.createElement('div');
@@ -6029,6 +6179,7 @@
             }
             bubble.appendChild(fBox);
           }
+          attachHoldToReact(bubble, m);
           wrap.appendChild(bubble);
 
           // Reactions
@@ -7402,7 +7553,7 @@ Click to join video conference`;
       const moveDraw = (e) => {
         if (!wbDrawing || !wbLast) return;
         const pos = getWbPos(e);
-        const color = document.getElementById('wbColorInput')?.value || '#6366f1';
+        const color = document.getElementById('wbColorInput')?.value || '#0ea5a4';
         const size = Number(document.getElementById('wbSizeInput')?.value || 4);
         drawWbLine(wbLast, pos, color, size);
         sendDataPayload({ type: 'wb_draw', from: wbLast, to: pos, color, size });
@@ -7906,6 +8057,106 @@ Click to join video conference`;
       }
     });
 
+
+    // ================= v2.4.0: CHAT EMOJI PICKER & HOLD-TO-REACT =================
+    const CHAT_PICKER_EMOJIS = [
+      '😊','😂','❤️','👍','👎','🔥','🎉','🙏','👏','😍',
+      '😮','😢','🤔','👌','✅','🚀','⭐','💯','😎','🙌',
+      '😅','🤝','💬','📞','📅','✨','⚡','💡','📌','🎯',
+    ];
+    let holdReactionTimer = null;
+    let holdReactionTargetMsg = null;
+
+    function initChatEmojiPicker() {
+      const pop = document.getElementById('chatEmojiPopover');
+      const toggle = document.getElementById('chatEmojiToggleBtn');
+      const input = document.getElementById('hubChatInput');
+      if (!pop || !toggle || !input) return;
+
+      pop.innerHTML = '';
+      CHAT_PICKER_EMOJIS.forEach((em) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'chat-emoji-item';
+        btn.textContent = em;
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const start = input.selectionStart ?? input.value.length;
+          const end = input.selectionEnd ?? input.value.length;
+          input.value = input.value.slice(0, start) + em + input.value.slice(end);
+          input.focus();
+          const pos = start + em.length;
+          try { input.setSelectionRange(pos, pos); } catch {}
+          pop.classList.add('hidden');
+        });
+        pop.appendChild(btn);
+      });
+
+      toggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        pop.classList.toggle('hidden');
+      });
+
+      document.addEventListener('click', () => {
+        pop.classList.add('hidden');
+        document.getElementById('holdReactionMenu')?.classList.add('hidden');
+      });
+    }
+    initChatEmojiPicker();
+
+    function showHoldReactionMenu(x, y, msgObj) {
+      const menu = document.getElementById('holdReactionMenu');
+      if (!menu) return;
+      holdReactionTargetMsg = msgObj;
+      const safeX = Math.max(150, Math.min(window.innerWidth - 150, x));
+      const safeY = Math.max(70, y - 12);
+      menu.style.left = `${safeX}px`;
+      menu.style.top = `${safeY}px`;
+      menu.classList.remove('hidden');
+    }
+
+    document.querySelectorAll('#holdReactionMenu button[data-emoji]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const em = btn.dataset.emoji;
+        if (holdReactionTargetMsg && em) {
+          holdReactionTargetMsg.reactions = holdReactionTargetMsg.reactions || {};
+          holdReactionTargetMsg.reactions[em] = (holdReactionTargetMsg.reactions[em] || 0) + 1;
+          renderActiveChat();
+        }
+        document.getElementById('holdReactionMenu')?.classList.add('hidden');
+        holdReactionTargetMsg = null;
+      });
+    });
+
+    function attachHoldToReact(bubbleEl, msgObj) {
+      if (!bubbleEl) return;
+      const startHold = (clientX, clientY) => {
+        clearTimeout(holdReactionTimer);
+        holdReactionTimer = setTimeout(() => {
+          showHoldReactionMenu(clientX, clientY, msgObj);
+        }, 420);
+      };
+      const cancelHold = () => clearTimeout(holdReactionTimer);
+
+      bubbleEl.addEventListener('touchstart', (e) => {
+        const t = e.touches?.[0];
+        if (t) startHold(t.clientX, t.clientY);
+      }, { passive: true });
+      bubbleEl.addEventListener('touchend', cancelHold, { passive: true });
+      bubbleEl.addEventListener('touchmove', cancelHold, { passive: true });
+      bubbleEl.addEventListener('mousedown', (e) => {
+        if (e.button !== 0) return;
+        startHold(e.clientX, e.clientY);
+      });
+      bubbleEl.addEventListener('mouseup', cancelHold);
+      bubbleEl.addEventListener('mouseleave', cancelHold);
+      bubbleEl.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        showHoldReactionMenu(e.clientX, e.clientY, msgObj);
+      });
+    }
+
     // Init
     window.addEventListener('DOMContentLoaded', () => {
       const savedEmail = localStorage.getItem('teams_saved_email');
@@ -8000,6 +8251,18 @@ Click to join video conference`;
         <button type="button" class="icm-accept" id="icmAcceptBtn">Join Call</button>
       </div>
     </div>
+  </div>
+
+
+  <!-- Hold-to-React Floating Emoji Bar -->
+  <div id="holdReactionMenu" class="hidden">
+    <button type="button" data-emoji="👍">👍</button>
+    <button type="button" data-emoji="❤️">❤️</button>
+    <button type="button" data-emoji="😂">😂</button>
+    <button type="button" data-emoji="😮">😮</button>
+    <button type="button" data-emoji="😢">😢</button>
+    <button type="button" data-emoji="🙏">🙏</button>
+    <button type="button" data-emoji="🔥">🔥</button>
   </div>
 
 </body>

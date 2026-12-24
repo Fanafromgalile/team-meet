@@ -4,7 +4,7 @@
   "description": "Browser-first WebRTC video meetings powered by LiveKit and Supabase.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#090b14",
-  "theme_color": "#090b14",
+  "background_color": "#0a0a0b",
+  "theme_color": "#0a0a0b",
   "orientation": "portrait-primary"
 }
