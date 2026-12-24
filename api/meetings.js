@@ -1,5 +1,7 @@
 import crypto from 'crypto';
 import { createClient } from '@supabase/supabase-js';
+function cleanEnv(v) { return String(v || '').trim().replace(/^['"]|['"]$/g, ''); }
+
 
 async function findUserByEmailPaginated(supabase, targetEmail) {
   let page = 1;
@@ -21,8 +23,8 @@ export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method === 'OPTIONS') return res.status(200).end();
 
-  const supabaseUrl = process.env.SUPABASE_URL;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const supabaseUrl = cleanEnv(process.env.SUPABASE_URL);
+  const serviceKey = cleanEnv(process.env.SUPABASE_SERVICE_ROLE_KEY);
   if (!supabaseUrl || !serviceKey) {
     return res.status(500).json({ error: 'Missing Supabase env vars' });
   }

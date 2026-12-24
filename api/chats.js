@@ -1,6 +1,28 @@
 import { createClient } from '@supabase/supabase-js';
 
-async function findUserByEmailPaginated(supabase, targetEmail) {
+function cleanEnv(val) {
+  return String(val || '').trim().replace(/^['"]|['"]$/g, '');
+}
+
+async function findUserByEmailFast(supabase, targetEmail) {
+  try {
+    const { data: prof, error: profErr } = await supabase
+      .from('profiles')
+      .select('id, email, display_name, avatar_url')
+      .ilike('email', targetEmail)
+      .maybeSingle();
+    if (!profErr && prof?.id) {
+      return {
+        id: prof.id,
+        email: prof.email.toLowerCase(),
+        user_metadata: {
+          full_name: prof.display_name || prof.email.split('@')[0],
+          avatar_url: prof.avatar_url || '',
+        },
+      };
+    }
+  } catch {}
+
   let page = 1;
   const perPage = 1000;
   while (page <= 50) {
@@ -20,15 +42,16 @@ export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method === 'OPTIONS') return res.status(200).end();
 
-  const supabaseUrl = process.env.SUPABASE_URL;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const supabaseUrl = cleanEnv(process.env.SUPABASE_URL);
+  const serviceKey = cleanEnv(process.env.SUPABASE_SERVICE_ROLE_KEY);
   if (!supabaseUrl || !serviceKey) {
-    return res.status(500).json({ error: 'Missing Supabase environment variables on server' });
+    return res.status(500).json({
+      error: 'Server is missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY in Vercel Environment Variables.',
+    });
   }
 
-  const authHeader = req.headers.authorization || req.headers.Authorization || '';
-  const match = /^Bearer\s+([A-Za-z0-9\-_.]+)$/.exec(authHeader.trim());
-  const token = match ? match[1] : null;
+  const authHeader = String(req.headers.authorization || req.headers.Authorization || '').trim();
+  const token = authHeader.toLowerCase().startsWith('bearer ') ? authHeader.slice(7).trim() : null;
   if (!token) {
     return res.status(401).json({ error: 'Missing or malformed Authorization Bearer token' });
   }
@@ -70,7 +93,7 @@ export default async function handler(req, res) {
         return res.status(400).json({ error: 'You cannot start a DM with yourself' });
       }
 
-      const targetUser = await findUserByEmailPaginated(supabase, targetEmail);
+      const targetUser = await findUserByEmailFast(supabase, targetEmail);
       if (!targetUser) {
         return res.status(404).json({
           error: 'User does not exist',
@@ -79,6 +102,7 @@ export default async function handler(req, res) {
         });
       }
 
+      const targetDisplayName = targetUser.user_metadata?.full_name || targetEmail.split('@')[0];
       const fullMembers = [myEmail, targetEmail].sort();
       const dmKey = `dm:${fullMembers.join('|')}`;
 
@@ -91,8 +115,8 @@ export default async function handler(req, res) {
       if (existing) {
         const currentMembers = (existing.members || []).map((e) => String(e).toLowerCase());
         let updatedThread = existing;
-        if (!currentMembers.includes(myEmail)) {
-          const restored = [...new Set([...currentMembers, myEmail])].sort();
+        if (!currentMembers.includes(myEmail) || !currentMembers.includes(targetEmail)) {
+          const restored = [...new Set([...currentMembers, ...fullMembers])].sort();
           const { data: saved } = await supabase
             .from('chat_threads')
             .update({ members: restored })
@@ -106,7 +130,8 @@ export default async function handler(req, res) {
           targetUser: {
             id: targetUser.id,
             email: targetEmail,
-            name: targetUser.user_metadata?.full_name || targetEmail.split('@')[0],
+            name: targetDisplayName,
+            avatar_url: targetUser.user_metadata?.avatar_url || '',
           },
         });
       }
@@ -115,21 +140,35 @@ export default async function handler(req, res) {
         .from('chat_threads')
         .insert({
           dm_key: dmKey,
-          name: targetUser.user_metadata?.full_name || targetEmail.split('@')[0],
+          name: targetDisplayName,
           type: 'dm',
           members: fullMembers,
         })
         .select()
         .single();
 
-      if (createErr) return res.status(500).json({ error: createErr.message });
+      if (createErr) {
+        const { data: retryExisting } = await supabase
+          .from('chat_threads')
+          .select('*')
+          .eq('dm_key', dmKey)
+          .maybeSingle();
+        if (retryExisting) {
+          return res.status(200).json({
+            thread: retryExisting,
+            targetUser: { id: targetUser.id, email: targetEmail, name: targetDisplayName },
+          });
+        }
+        return res.status(500).json({ error: createErr.message });
+      }
 
       return res.status(201).json({
         thread: created,
         targetUser: {
           id: targetUser.id,
           email: targetEmail,
-          name: targetUser.user_metadata?.full_name || targetEmail.split('@')[0],
+          name: targetDisplayName,
+          avatar_url: targetUser.user_metadata?.avatar_url || '',
         },
       });
     }

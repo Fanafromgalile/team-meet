@@ -1,5 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { RoomServiceClient } from 'livekit-server-sdk';
+function cleanEnv(v) { return String(v || '').trim().replace(/^['"]|['"]$/g, ''); }
+
 
 export default async function handler(req, res) {
   res.setHeader('Content-Type', 'application/json');
@@ -8,11 +10,11 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
   try {
-    const supabaseUrl = process.env.SUPABASE_URL;
-    const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-    const livekitUrl = process.env.LIVEKIT_URL;
-    const livekitApiKey = process.env.LIVEKIT_API_KEY;
-    const livekitApiSecret = process.env.LIVEKIT_API_SECRET;
+    const supabaseUrl = cleanEnv(process.env.SUPABASE_URL);
+    const supabaseServiceKey = cleanEnv(process.env.SUPABASE_SERVICE_ROLE_KEY);
+    const livekitUrl = cleanEnv(process.env.LIVEKIT_URL);
+    const livekitApiKey = cleanEnv(process.env.LIVEKIT_API_KEY);
+    const livekitApiSecret = cleanEnv(process.env.LIVEKIT_API_SECRET);
 
     if (!supabaseUrl || !supabaseServiceKey) return res.status(500).json({ error: 'Missing Supabase env vars' });
     if (!livekitUrl || !livekitApiKey || !livekitApiSecret) return res.status(500).json({ error: 'Missing LiveKit env vars' });
