@@ -4,7 +4,7 @@
   "description": "Browser-first WebRTC video meetings & real-time team chat.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0b0f14",
-  "theme_color": "#10b981",
+  "background_color": "#0b0f17",
+  "theme_color": "#2563eb",
   "orientation": "portrait-primary"
 }

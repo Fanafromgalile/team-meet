@@ -1,7 +1,47 @@
 import crypto from 'crypto';
 import { createClient } from '@supabase/supabase-js';
 import { AccessToken, RoomServiceClient } from 'livekit-server-sdk';
-function cleanEnv(v) { return String(v || '').trim().replace(/^['"]|['"]$/g, ''); }
+function cleanEnv(val) {
+  return String(val || '').trim().replace(/^['"]|['"]$/g, '');
+}
+
+function getServerSupabaseKey() {
+  return cleanEnv(process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY);
+}
+
+function isPublishableOrAnonKey(key) {
+  if (!key) return false;
+  if (key.startsWith('sb_publishable_')) return true;
+  if (key.startsWith('eyJ')) {
+    try {
+      const payload = JSON.parse(Buffer.from(key.split('.')[1], 'base64url').toString('utf8'));
+      return payload?.role === 'anon';
+    } catch {}
+  }
+  return false;
+}
+
+function createServerSupabase(supabaseUrl, serverKey, userBearerToken = null) {
+  const opts = {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    global: {
+      fetch: (url, init = {}) => {
+        const headers = new Headers(init.headers || {});
+        const auth = headers.get('Authorization') || headers.get('authorization') || '';
+        if (serverKey.startsWith('sb_') && auth === `Bearer ${serverKey}`) {
+          headers.delete('Authorization');
+          headers.delete('authorization');
+        }
+        if (userBearerToken && (!auth || auth === `Bearer ${serverKey}`)) {
+          headers.set('Authorization', `Bearer ${userBearerToken}`);
+        }
+        headers.set('apikey', serverKey);
+        return fetch(url, { ...init, headers });
+      },
+    },
+  };
+  return createClient(supabaseUrl, serverKey, opts);
+}
 
 
 function safePinMatch(providedPin, storedHexHash) {
@@ -26,7 +66,7 @@ export default async function handler(req, res) {
 
   try {
     const supabaseUrl = cleanEnv(process.env.SUPABASE_URL);
-    const supabaseServiceKey = cleanEnv(process.env.SUPABASE_SERVICE_ROLE_KEY);
+    const supabaseServiceKey = getServerSupabaseKey();
     const livekitUrl = cleanEnv(process.env.LIVEKIT_URL);
     const livekitApiKey = cleanEnv(process.env.LIVEKIT_API_KEY);
     const livekitApiSecret = cleanEnv(process.env.LIVEKIT_API_SECRET);
@@ -47,9 +87,7 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'Invalid or missing room parameter' });
     }
 
-    const supabase = createClient(supabaseUrl, supabaseServiceKey, {
-      auth: { persistSession: false, autoRefreshToken: false },
-    });
+    const supabase = createServerSupabase(supabaseUrl, supabaseServiceKey);
 
     let verifiedUser = null;
     let participantName = 'Guest';

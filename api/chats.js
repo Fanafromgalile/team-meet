@@ -4,30 +4,87 @@ function cleanEnv(val) {
   return String(val || '').trim().replace(/^['"]|['"]$/g, '');
 }
 
-async function findUserByEmailFast(supabase, targetEmail) {
-  try {
-    const { data: prof, error: profErr } = await supabase
-      .from('profiles')
-      .select('id, email, display_name, avatar_url')
-      .ilike('email', targetEmail)
-      .maybeSingle();
-    if (!profErr && prof?.id) {
-      return {
-        id: prof.id,
-        email: prof.email.toLowerCase(),
-        user_metadata: {
-          full_name: prof.display_name || prof.email.split('@')[0],
-          avatar_url: prof.avatar_url || '',
-        },
-      };
-    }
-  } catch {}
+function getServerSupabaseKey() {
+  return cleanEnv(process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY);
+}
+
+function isPublishableOrAnonKey(key) {
+  if (!key) return false;
+  if (key.startsWith('sb_publishable_')) return true;
+  if (key.startsWith('eyJ')) {
+    try {
+      const payload = JSON.parse(Buffer.from(key.split('.')[1], 'base64url').toString('utf8'));
+      return payload?.role === 'anon';
+    } catch {}
+  }
+  return false;
+}
+
+function createServerSupabase(supabaseUrl, serverKey, userBearerToken = null) {
+  const opts = {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    global: {
+      fetch: (url, init = {}) => {
+        const headers = new Headers(init.headers || {});
+        const auth = headers.get('Authorization') || headers.get('authorization') || '';
+        // Strip non-JWT `Bearer sb_...` headers added by older supabase-js versions
+        // so Supabase's API Gateway translates `apikey: sb_secret_...` cleanly.
+        if (serverKey.startsWith('sb_') && auth === `Bearer ${serverKey}`) {
+          headers.delete('Authorization');
+          headers.delete('authorization');
+        }
+        if (userBearerToken && (!auth || auth === `Bearer ${serverKey}`)) {
+          headers.set('Authorization', `Bearer ${userBearerToken}`);
+        }
+        headers.set('apikey', serverKey);
+        return fetch(url, { ...init, headers });
+      },
+    },
+  };
+  return createClient(supabaseUrl, serverKey, opts);
+}
+
+async function findUserByEmailFast(adminClient, userClient, targetEmail) {
+  // 1. Fast indexed lookup in public.profiles (tries adminClient, then userClient as authenticated)
+  for (const client of [adminClient, userClient].filter(Boolean)) {
+    try {
+      const { data: prof, error: profErr } = await client
+        .from('profiles')
+        .select('id, email, display_name, avatar_url')
+        .ilike('email', targetEmail)
+        .maybeSingle();
+      if (!profErr && prof?.id) {
+        return {
+          id: prof.id,
+          email: prof.email.toLowerCase(),
+          user_metadata: {
+            full_name: prof.display_name || prof.email.split('@')[0],
+            avatar_url: prof.avatar_url || '',
+          },
+        };
+      }
+    } catch {}
+  }
+
+  // 2. Fallback: Paginated Supabase Auth Admin scan (requires secret / service_role key)
+  if (isPublishableOrAnonKey(getServerSupabaseKey())) {
+    throw new Error(
+      'SUPABASE_SERVICE_ROLE_KEY in Vercel is set to a publishable/anon key instead of your secret/service_role key. Run supabase-setup.sql in Supabase SQL Editor (or paste your Secret key in Vercel).'
+    );
+  }
 
   let page = 1;
   const perPage = 1000;
   while (page <= 50) {
-    const { data, error } = await supabase.auth.admin.listUsers({ page, perPage });
-    if (error) throw error;
+    const { data, error } = await adminClient.auth.admin.listUsers({ page, perPage });
+    if (error) {
+      if (/valid bearer token|not allowed|unauthorized/i.test(error.message || '')) {
+        throw new Error(
+          'Vercel SUPABASE_SERVICE_ROLE_KEY is not a valid secret/service_role key. Run supabase-setup.sql in Supabase SQL Editor or update SUPABASE_SERVICE_ROLE_KEY in Vercel.'
+        );
+      }
+      throw error;
+    }
     const users = data?.users || [];
     const found = users.find((u) => (u.email || '').toLowerCase() === targetEmail);
     if (found) return found;
@@ -43,7 +100,7 @@ export default async function handler(req, res) {
   if (req.method === 'OPTIONS') return res.status(200).end();
 
   const supabaseUrl = cleanEnv(process.env.SUPABASE_URL);
-  const serviceKey = cleanEnv(process.env.SUPABASE_SERVICE_ROLE_KEY);
+  const serviceKey = getServerSupabaseKey();
   if (!supabaseUrl || !serviceKey) {
     return res.status(500).json({
       error: 'Server is missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY in Vercel Environment Variables.',
@@ -56,9 +113,10 @@ export default async function handler(req, res) {
     return res.status(401).json({ error: 'Missing or malformed Authorization Bearer token' });
   }
 
-  const supabase = createClient(supabaseUrl, serviceKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
+  const supabase = createServerSupabase(supabaseUrl, serviceKey);
+  const userSupabase = createServerSupabase(supabaseUrl, serviceKey, token);
+  const db = isPublishableOrAnonKey(serviceKey) ? userSupabase : supabase;
+
   const { data: { user }, error: authErr } = await supabase.auth.getUser(token);
   if (authErr || !user) {
     return res.status(401).json({ error: 'Invalid or expired session token. Please sign in again.' });
@@ -71,7 +129,7 @@ export default async function handler(req, res) {
     const myName = user.user_metadata?.full_name || myEmail.split('@')[0];
 
     async function ensureMember(threadId) {
-      const { data: thread, error } = await supabase
+      const { data: thread, error } = await db
         .from('chat_threads')
         .select('*')
         .eq('id', threadId)
@@ -93,7 +151,29 @@ export default async function handler(req, res) {
         return res.status(400).json({ error: 'You cannot start a DM with yourself' });
       }
 
-      const targetUser = await findUserByEmailFast(supabase, targetEmail);
+      // Fast path 0: Call Postgres SECURITY DEFINER RPC using the caller's verified JWT
+      try {
+        const { data: rpcRes, error: rpcErr } = await userSupabase.rpc('create_or_get_dm', {
+          p_target_email: targetEmail,
+        });
+        if (!rpcErr && rpcRes && typeof rpcRes === 'object') {
+          if (rpcRes.user_not_found) {
+            return res.status(404).json({
+              error: 'User does not exist',
+              userNotFound: true,
+              target_email: targetEmail,
+            });
+          }
+          if (rpcRes.ok && rpcRes.thread) {
+            return res.status(200).json({
+              thread: rpcRes.thread,
+              targetUser: rpcRes.target_user,
+            });
+          }
+        }
+      } catch {}
+
+      const targetUser = await findUserByEmailFast(supabase, userSupabase, targetEmail);
       if (!targetUser) {
         return res.status(404).json({
           error: 'User does not exist',
@@ -106,7 +186,7 @@ export default async function handler(req, res) {
       const fullMembers = [myEmail, targetEmail].sort();
       const dmKey = `dm:${fullMembers.join('|')}`;
 
-      const { data: existing } = await supabase
+      const { data: existing } = await db
         .from('chat_threads')
         .select('*')
         .eq('dm_key', dmKey)
@@ -117,7 +197,7 @@ export default async function handler(req, res) {
         let updatedThread = existing;
         if (!currentMembers.includes(myEmail) || !currentMembers.includes(targetEmail)) {
           const restored = [...new Set([...currentMembers, ...fullMembers])].sort();
-          const { data: saved } = await supabase
+          const { data: saved } = await db
             .from('chat_threads')
             .update({ members: restored })
             .eq('id', existing.id)
@@ -136,7 +216,7 @@ export default async function handler(req, res) {
         });
       }
 
-      const { data: created, error: createErr } = await supabase
+      const { data: created, error: createErr } = await db
         .from('chat_threads')
         .insert({
           dm_key: dmKey,
@@ -148,7 +228,7 @@ export default async function handler(req, res) {
         .single();
 
       if (createErr) {
-        const { data: retryExisting } = await supabase
+        const { data: retryExisting } = await db
           .from('chat_threads')
           .select('*')
           .eq('dm_key', dmKey)
@@ -181,7 +261,7 @@ export default async function handler(req, res) {
         : [];
       const members = [...new Set([myEmail, ...extraEmails])];
 
-      const { data: created, error: createErr } = await supabase
+      const { data: created, error: createErr } = await db
         .from('chat_threads')
         .insert({
           name,
@@ -196,7 +276,7 @@ export default async function handler(req, res) {
     }
 
     if (action === 'list_threads') {
-      const { data, error } = await supabase
+      const { data, error } = await db
         .from('chat_threads')
         .select('*')
         .contains('members', [myEmail])
@@ -213,7 +293,7 @@ export default async function handler(req, res) {
       const check = await ensureMember(threadId);
       if (!check.ok) return res.status(check.status).json({ error: check.error });
 
-      const { data, error } = await supabase
+      const { data, error } = await db
         .from('chat_messages')
         .select('*')
         .eq('thread_id', threadId)
@@ -245,7 +325,7 @@ export default async function handler(req, res) {
         insertPayload.id = String(id);
       }
 
-      const { data, error } = await supabase
+      const { data, error } = await db
         .from('chat_messages')
         .insert(insertPayload)
         .select()
@@ -264,7 +344,7 @@ export default async function handler(req, res) {
       const check = await ensureMember(String(thread_id).trim());
       if (!check.ok) return res.status(check.status).json({ error: check.error });
 
-      const { data: msgRow } = await supabase
+      const { data: msgRow } = await db
         .from('chat_messages')
         .select('id, sender_id, sender_email, reactions')
         .eq('id', message_id)
@@ -280,7 +360,7 @@ export default async function handler(req, res) {
       }
 
       const nextReactions = { ...(msgRow.reactions || {}), _edited: true };
-      const { data: updated, error: updErr } = await supabase
+      const { data: updated, error: updErr } = await db
         .from('chat_messages')
         .update({ text: cleanText, reactions: nextReactions })
         .eq('id', message_id)
@@ -300,7 +380,7 @@ export default async function handler(req, res) {
       const check = await ensureMember(String(thread_id).trim());
       if (!check.ok) return res.status(check.status).json({ error: check.error });
 
-      const { data: msgRow } = await supabase
+      const { data: msgRow } = await db
         .from('chat_messages')
         .select('id, reactions')
         .eq('id', message_id)
@@ -329,7 +409,7 @@ export default async function handler(req, res) {
       if (!check.ok) return res.status(check.status).json({ error: check.error });
 
       const pinVal = message_id && /^[0-9a-f-]{36}$/i.test(String(message_id)) ? String(message_id) : null;
-      const { data: updated, error: updErr } = await supabase
+      const { data: updated, error: updErr } = await db
         .from('chat_threads')
         .update({ pinned_message_id: pinVal })
         .eq('id', thread_id)
@@ -348,7 +428,7 @@ export default async function handler(req, res) {
       const check = await ensureMember(String(thread_id).trim());
       if (!check.ok) return res.status(check.status).json({ error: check.error });
 
-      const { data: msgRow } = await supabase
+      const { data: msgRow } = await db
         .from('chat_messages')
         .select('id, sender_id, sender_email')
         .eq('id', message_id)
@@ -363,7 +443,7 @@ export default async function handler(req, res) {
         return res.status(403).json({ error: 'Forbidden: you can only delete your own messages' });
       }
 
-      const { error } = await supabase
+      const { error } = await db
         .from('chat_messages')
         .delete()
         .eq('id', message_id)
@@ -376,6 +456,15 @@ export default async function handler(req, res) {
     if (action === 'delete_thread' && req.method === 'POST') {
       const threadId = String(body.thread_id || req.query.thread_id || '').trim();
       if (!threadId) return res.status(400).json({ error: 'Missing thread_id' });
+
+      try {
+        const { data: rpcLeave, error: rpcLeaveErr } = await userSupabase.rpc('leave_chat_thread', {
+          p_thread_id: threadId,
+        });
+        if (!rpcLeaveErr && rpcLeave?.ok) {
+          return res.status(200).json(rpcLeave);
+        }
+      } catch {}
 
       const check = await ensureMember(threadId);
       if (!check.ok) return res.status(check.status).json({ error: check.error });

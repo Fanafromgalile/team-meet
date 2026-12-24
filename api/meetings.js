@@ -1,9 +1,67 @@
 import crypto from 'crypto';
 import { createClient } from '@supabase/supabase-js';
-function cleanEnv(v) { return String(v || '').trim().replace(/^['"]|['"]$/g, ''); }
+function cleanEnv(val) {
+  return String(val || '').trim().replace(/^['"]|['"]$/g, '');
+}
+
+function getServerSupabaseKey() {
+  return cleanEnv(process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY);
+}
+
+function isPublishableOrAnonKey(key) {
+  if (!key) return false;
+  if (key.startsWith('sb_publishable_')) return true;
+  if (key.startsWith('eyJ')) {
+    try {
+      const payload = JSON.parse(Buffer.from(key.split('.')[1], 'base64url').toString('utf8'));
+      return payload?.role === 'anon';
+    } catch {}
+  }
+  return false;
+}
+
+function createServerSupabase(supabaseUrl, serverKey, userBearerToken = null) {
+  const opts = {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    global: {
+      fetch: (url, init = {}) => {
+        const headers = new Headers(init.headers || {});
+        const auth = headers.get('Authorization') || headers.get('authorization') || '';
+        if (serverKey.startsWith('sb_') && auth === `Bearer ${serverKey}`) {
+          headers.delete('Authorization');
+          headers.delete('authorization');
+        }
+        if (userBearerToken && (!auth || auth === `Bearer ${serverKey}`)) {
+          headers.set('Authorization', `Bearer ${userBearerToken}`);
+        }
+        headers.set('apikey', serverKey);
+        return fetch(url, { ...init, headers });
+      },
+    },
+  };
+  return createClient(supabaseUrl, serverKey, opts);
+}
 
 
 async function findUserByEmailPaginated(supabase, targetEmail) {
+  try {
+    const { data: prof, error: profErr } = await supabase
+      .from('profiles')
+      .select('id, email, display_name, avatar_url')
+      .ilike('email', targetEmail)
+      .maybeSingle();
+    if (!profErr && prof?.id) {
+      return {
+        id: prof.id,
+        email: prof.email.toLowerCase(),
+        user_metadata: {
+          full_name: prof.display_name || prof.email.split('@')[0],
+          avatar_url: prof.avatar_url || '',
+        },
+      };
+    }
+  } catch {}
+
   let page = 1;
   const perPage = 1000;
   while (page <= 50) {
@@ -24,7 +82,7 @@ export default async function handler(req, res) {
   if (req.method === 'OPTIONS') return res.status(200).end();
 
   const supabaseUrl = cleanEnv(process.env.SUPABASE_URL);
-  const serviceKey = cleanEnv(process.env.SUPABASE_SERVICE_ROLE_KEY);
+  const serviceKey = getServerSupabaseKey();
   if (!supabaseUrl || !serviceKey) {
     return res.status(500).json({ error: 'Missing Supabase env vars' });
   }
@@ -33,9 +91,7 @@ export default async function handler(req, res) {
   const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : null;
   if (!token) return res.status(401).json({ error: 'Missing Authorization token' });
 
-  const supabase = createClient(supabaseUrl, serviceKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
+  const supabase = createServerSupabase(supabaseUrl, serviceKey);
   const { data: { user }, error: authErr } = await supabase.auth.getUser(token);
   if (authErr || !user) return res.status(401).json({ error: 'Invalid session' });
 

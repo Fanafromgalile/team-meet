@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#0b0f14" />
+  <meta name="theme-color" content="#0b0f17" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -21,33 +21,36 @@
     (function () {
       try {
         var t = localStorage.getItem('teams_theme') || 'dark';
+        var a = localStorage.getItem('teams_accent') || 'sapphire';
         document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+        document.documentElement.setAttribute('data-accent', a);
       } catch (e) {}
     })();
   </script>
   <style>
     /* ==========================================================================
-       TEAMS v6.0.0 — EXECUTIVE GRAPHITE & EMERALD/TEAL DESIGN SYSTEM
+       TEAMS v6.2.1 — EXECUTIVE GRAPHITE & ROYAL SAPPHIRE MULTI-ACCENT DESIGN SYSTEM
        Supports instant Dark / Light mode switching + Slim 68px Icon Rail Shell
        ========================================================================== */
     :root,
     html[data-theme="dark"] {
-      --bg: #0b0f14;
-      --bg-rail: #0f151c;
-      --bg-header: rgba(15, 21, 28, 0.92);
-      --bg-sidebar: #111820;
-      --bg-card: #151e28;
-      --bg-card-hover: #1c2835;
-      --bg-elevated: #19232f;
-      --bg-input: #090d11;
+      --bg: #0b0f17;
+      --bg-rail: #0f1520;
+      --bg-header: rgba(15, 21, 32, 0.92);
+      --bg-sidebar: #111824;
+      --bg-card: #151e2d;
+      --bg-card-hover: #1c283b;
+      --bg-elevated: #192436;
+      --bg-input: #090d14;
       --border: rgba(255, 255, 255, 0.08);
       --border-strong: rgba(255, 255, 255, 0.14);
-      --border-green: rgba(16, 185, 129, 0.34);
-      --green: #10b981;
-      --green-dark: #059669;
-      --green-hover: #34d399;
-      --green-soft: rgba(16, 185, 129, 0.14);
-      --teal: #0d9488;
+      --border-green: rgba(59, 130, 246, 0.36);
+      --green: #3b82f6;
+      --green-dark: #2563eb;
+      --green-hover: #60a5fa;
+      --green-soft: rgba(59, 130, 246, 0.15);
+      --accent-glow: rgba(59, 130, 246, 0.26);
+      --teal: #4f46e5;
       --text: #f1f5f9;
       --muted: #94a3b8;
       --subtle: #64748b;
@@ -55,35 +58,36 @@
       --danger-soft: rgba(239, 68, 68, 0.14);
       --amber: #f59e0b;
       --amber-soft: rgba(245, 158, 11, 0.14);
-      --bubble-in: #18222d;
+      --bubble-in: #182232;
       --bubble-in-border: rgba(255, 255, 255, 0.08);
-      --bubble-out: linear-gradient(135deg, #059669 0%, #0d9488 100%);
-      --hero-bg: radial-gradient(circle at 86% 18%, rgba(16, 185, 129, 0.22), transparent 54%),
-                 linear-gradient(135deg, #15202b 0%, #0e141b 100%);
+      --bubble-out: linear-gradient(135deg, var(--green-dark) 0%, var(--teal) 100%);
+      --hero-bg: radial-gradient(circle at 86% 18%, var(--accent-glow), transparent 54%),
+                 linear-gradient(135deg, #152033 0%, #0e1420 100%);
       --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.24);
       --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.36);
       --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.58);
-      --autofill-bg: #090d11;
+      --autofill-bg: #090d14;
       --autofill-text: #f1f5f9;
     }
 
     html[data-theme="light"] {
-      --bg: #f3f6f9;
+      --bg: #f4f6fb;
       --bg-rail: #ffffff;
       --bg-header: rgba(255, 255, 255, 0.94);
       --bg-sidebar: #f8fafc;
       --bg-card: #ffffff;
-      --bg-card-hover: #edf2f7;
+      --bg-card-hover: #eef2f9;
       --bg-elevated: #ffffff;
       --bg-input: #ffffff;
       --border: #e2e8f0;
       --border-strong: #cbd5e1;
-      --border-green: rgba(5, 150, 105, 0.30);
-      --green: #059669;
-      --green-dark: #047857;
-      --green-hover: #10b981;
-      --green-soft: rgba(16, 185, 129, 0.11);
-      --teal: #0d9488;
+      --border-green: rgba(37, 99, 235, 0.30);
+      --green: #2563eb;
+      --green-dark: #1d4ed8;
+      --green-hover: #3b82f6;
+      --green-soft: rgba(37, 99, 235, 0.11);
+      --accent-glow: rgba(37, 99, 235, 0.18);
+      --teal: #4f46e5;
       --text: #0f172a;
       --muted: #475569;
       --subtle: #64748b;
@@ -93,14 +97,85 @@
       --amber-soft: rgba(217, 119, 6, 0.12);
       --bubble-in: #ffffff;
       --bubble-in-border: #e2e8f0;
-      --bubble-out: linear-gradient(135deg, #059669 0%, #0d9488 100%);
-      --hero-bg: radial-gradient(circle at 86% 18%, rgba(16, 185, 129, 0.18), transparent 54%),
-                 linear-gradient(135deg, #ffffff 0%, #ecfdf5 100%);
+      --bubble-out: linear-gradient(135deg, var(--green-dark) 0%, var(--teal) 100%);
+      --hero-bg: radial-gradient(circle at 86% 18%, var(--accent-glow), transparent 54%),
+                 linear-gradient(135deg, #ffffff 0%, #eff6ff 100%);
       --shadow-sm: 0 1px 4px rgba(15, 23, 42, 0.05);
       --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.06);
       --shadow-lg: 0 24px 60px rgba(15, 23, 42, 0.16);
       --autofill-bg: #ffffff;
       --autofill-text: #0f172a;
+    }
+
+    /* Optional 1-click non-green accent palettes: Violet, Rose, Amber */
+    html[data-accent="violet"] {
+      --green: #8b5cf6;
+      --green-dark: #7c3aed;
+      --green-hover: #a78bfa;
+      --green-soft: rgba(139, 92, 246, 0.15);
+      --border-green: rgba(139, 92, 246, 0.36);
+      --accent-glow: rgba(139, 92, 246, 0.25);
+      --teal: #6366f1;
+    }
+    html[data-theme="light"][data-accent="violet"] {
+      --green: #7c3aed;
+      --green-dark: #6d28d9;
+      --hero-bg: radial-gradient(circle at 86% 18%, rgba(124, 58, 237, 0.16), transparent 54%),
+                 linear-gradient(135deg, #ffffff 0%, #f5f3ff 100%);
+    }
+    html[data-accent="rose"] {
+      --green: #f43f5e;
+      --green-dark: #e11d48;
+      --green-hover: #fb7185;
+      --green-soft: rgba(244, 63, 94, 0.15);
+      --border-green: rgba(244, 63, 94, 0.36);
+      --accent-glow: rgba(244, 63, 94, 0.24);
+      --teal: #db2777;
+    }
+    html[data-theme="light"][data-accent="rose"] {
+      --green: #e11d48;
+      --green-dark: #be123c;
+      --hero-bg: radial-gradient(circle at 86% 18%, rgba(225, 29, 72, 0.15), transparent 54%),
+                 linear-gradient(135deg, #ffffff 0%, #fff1f2 100%);
+    }
+    html[data-accent="amber"] {
+      --green: #f59e0b;
+      --green-dark: #d97706;
+      --green-hover: #fbbf24;
+      --green-soft: rgba(245, 158, 11, 0.15);
+      --border-green: rgba(245, 158, 11, 0.36);
+      --accent-glow: rgba(245, 158, 11, 0.24);
+      --teal: #ea580c;
+    }
+    html[data-theme="light"][data-accent="amber"] {
+      --green: #d97706;
+      --green-dark: #b45309;
+      --hero-bg: radial-gradient(circle at 86% 18%, rgba(217, 119, 6, 0.16), transparent 54%),
+                 linear-gradient(135deg, #ffffff 0%, #fffbeb 100%);
+    }
+
+    .accent-swatches {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 7px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+    }
+    .accent-dot-btn {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .accent-dot-btn:hover { transform: scale(1.18); }
+    .accent-dot-btn.active {
+      border-color: var(--text);
+      box-shadow: 0 0 0 2px var(--green-soft);
     }
 
     * {
@@ -260,10 +335,10 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.24);
+      box-shadow: 0 6px 18px var(--accent-glow);
       transition: transform 0.1s ease, filter 0.15s ease, box-shadow 0.15s ease;
     }
-    .btn-green:hover { filter: brightness(1.07); box-shadow: 0 8px 22px rgba(16, 185, 129, 0.32); }
+    .btn-green:hover { filter: brightness(1.07); box-shadow: 0 8px 22px var(--border-green); }
     .btn-green:active { transform: scale(0.985); }
     .btn-green:disabled { opacity: 0.6; cursor: not-allowed; }
 
@@ -283,7 +358,7 @@
       gap: 6px;
       transition: background 0.15s ease;
     }
-    .btn-outline-green:hover { background: rgba(16, 185, 129, 0.22); }
+    .btn-outline-green:hover { background: var(--accent-glow); }
 
     .ctrl-btn {
       position: relative;
@@ -357,7 +432,7 @@
     .auth-left {
       padding: 56px 64px;
       background:
-        radial-gradient(circle at 16% 14%, rgba(16, 185, 129, 0.24), transparent 50%),
+        radial-gradient(circle at 16% 14%, var(--accent-glow), transparent 50%),
         linear-gradient(160deg, #101820 0%, #090d12 100%);
       color: #f1f5f9;
       border-right: 1px solid rgba(255, 255, 255, 0.08);
@@ -373,13 +448,13 @@
       gap: 8px;
       padding: 6px 12px;
       border-radius: 999px;
-      background: rgba(16, 185, 129, 0.14);
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      color: #34d399;
+      background: var(--green-soft);
+      border: 1px solid var(--border-green);
+      color: var(--green-hover);
       font-size: 12px;
       font-weight: 600;
     }
-    .pill-dot { width: 7px; height: 7px; border-radius: 50%; background: #10b981; }
+    .pill-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
     .auth-left h1 {
       font-size: 38px;
       line-height: 1.12;
@@ -400,9 +475,9 @@
       width: 22px;
       height: 22px;
       border-radius: 7px;
-      background: rgba(16, 185, 129, 0.16);
-      border: 1px solid rgba(16, 185, 129, 0.4);
-      color: #34d399;
+      background: var(--green-soft);
+      border: 1px solid var(--border-green);
+      color: var(--green-hover);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -420,7 +495,7 @@
       border-top: 1px solid rgba(255, 255, 255, 0.08);
       max-width: 540px;
     }
-    .stat-val { font-size: 20px; font-weight: 800; color: #34d399; }
+    .stat-val { font-size: 20px; font-weight: 800; color: var(--green-hover); }
     .stat-lbl { font-size: 11.5px; color: #94a3b8; margin-top: 2px; }
 
     .auth-right {
@@ -501,7 +576,7 @@
       font-weight: 650;
       cursor: pointer;
     }
-    .guest-btn:hover { background: rgba(16, 185, 129, 0.22); }
+    .guest-btn:hover { background: var(--accent-glow); }
     .auth-method-choice {
       display: flex;
       gap: 6px;
@@ -638,7 +713,7 @@
       align-items: center;
       justify-content: center;
       margin-bottom: 12px;
-      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.28);
+      box-shadow: 0 6px 16px var(--accent-glow);
       flex-shrink: 0;
     }
     .nav-tab-btn {
@@ -703,7 +778,7 @@
       width: 9px;
       height: 9px;
       border-radius: 50%;
-      background: #10b981;
+      background: var(--green);
       border: 1.5px solid var(--bg-card);
       flex-shrink: 0;
     }
@@ -843,7 +918,7 @@
       transition: background 0.15s ease;
     }
     .profile-upload-zone:hover, .profile-upload-zone.dragover {
-      background: rgba(16, 185, 129, 0.20);
+      background: var(--accent-glow);
     }
     .avatar-lg-preview, .avatar-mini {
       width: 50px;
@@ -1260,7 +1335,7 @@
       color: rgba(255, 255, 255, 0.82);
     }
     .read-receipt { font-size: 11px; margin-left: 2px; color: var(--muted); }
-    .read-receipt.read { color: #a7f3d0; }
+    .read-receipt.read { color: #bfdbfe; }
 
     .hub-msg-actions {
       display: inline-flex;
@@ -1536,8 +1611,8 @@
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
     .video-tile.speaking {
-      border-color: #10b981;
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.28);
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px var(--accent-glow);
     }
     #videoGrid.has-screen-share {
       grid-template-columns: repeat(auto-fit, minmax(150px, 190px));
@@ -1555,7 +1630,7 @@
       min-height: 340px;
       max-height: 76vh;
       background: #000;
-      border-color: #10b981;
+      border-color: var(--green);
     }
     #videoGrid.has-screen-share .video-tile.screen-share video.screen-video {
       width: 100%;
@@ -1567,7 +1642,7 @@
     .video-tile.local video.camera-video { transform: scaleX(-1); }
     .video-tile.cam-off video.camera-video { opacity: 0; pointer-events: none; }
 
-    .video-tile.bg-gradient .tile-avatar { background: linear-gradient(135deg, #064e3b, #0f172a); }
+    .video-tile.bg-gradient .tile-avatar { background: linear-gradient(135deg, #1e3a8a, #0f172a); }
     .video-tile.bg-office .tile-avatar {
       background: linear-gradient(rgba(7,10,14,0.5), rgba(7,10,14,0.7)),
         url('https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80') center/cover no-repeat;
@@ -1597,7 +1672,7 @@
       width: 88px;
       height: 88px;
       border-radius: 50%;
-      background: linear-gradient(135deg, #10b981, #0d9488);
+      background: linear-gradient(135deg, var(--green), var(--teal));
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1605,7 +1680,7 @@
       font-weight: 800;
       color: #ffffff;
       overflow: hidden;
-      border: 3px solid rgba(16, 185, 129, 0.45);
+      border: 3px solid var(--border-green);
       box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
     }
     .avatar-circle img { width: 100%; height: 100%; object-fit: cover; }
@@ -1634,8 +1709,8 @@
       padding: 1px 6px;
       border-radius: 999px;
       font-size: 11px;
-      background: rgba(16, 185, 129, 0.22);
-      color: #34d399;
+      background: var(--accent-glow);
+      color: var(--green-hover);
     }
     .tile-mic-badge.muted { background: rgba(239, 68, 68, 0.28); color: #fca5a5; }
     .tile-hand {
@@ -1842,7 +1917,7 @@
     }
     .meeting-controls-bar .ctrl-btn:not(.active):not(.danger):not(.recording):hover {
       background: #1f2c3a;
-      border-color: rgba(16, 185, 129, 0.45);
+      border-color: var(--border-green);
     }
     .controls-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
     .controls-center { display: flex; align-items: center; justify-content: center; gap: 8px; }
@@ -1892,14 +1967,14 @@
       padding: 10px 18px;
       border-radius: 12px;
       background: rgba(9, 13, 18, 0.90);
-      border: 1px solid rgba(16, 185, 129, 0.4);
+      border: 1px solid var(--border-green);
       color: #f1f5f9;
       font-size: 14px;
       text-align: center;
       z-index: 45;
       pointer-events: none;
     }
-    #liveCaptionsBar .cc-speaker { color: #34d399; font-weight: 700; margin-right: 6px; }
+    #liveCaptionsBar .cc-speaker { color: var(--green-hover); font-weight: 700; margin-right: 6px; }
 
     #waitingRoomBanner {
       position: fixed;
@@ -2376,7 +2451,13 @@
       </div>
 
       <div class="auth-right">
-        <div class="auth-theme-corner">
+        <div class="auth-theme-corner" style="display:flex;align-items:center;gap:8px;">
+          <div class="accent-swatches" title="Choose accent color">
+            <button type="button" class="accent-dot-btn" data-accent-pick="sapphire" title="Royal Sapphire Blue" style="background:#3b82f6;"></button>
+            <button type="button" class="accent-dot-btn" data-accent-pick="violet" title="Amethyst Violet" style="background:#8b5cf6;"></button>
+            <button type="button" class="accent-dot-btn" data-accent-pick="rose" title="Crimson Rose" style="background:#f43f5e;"></button>
+            <button type="button" class="accent-dot-btn" data-accent-pick="amber" title="Warm Amber" style="background:#f59e0b;"></button>
+          </div>
           <button type="button" class="ctrl-btn" id="authThemeToggleBtn" title="Switch Dark / Light mode">
             <span id="authThemeToggleLabel">☀️ Light</span>
           </button>
@@ -2426,7 +2507,7 @@
           </p>
 
           <label class="guest-avatar-row" for="guestAvatarFileInput">
-            <div class="avatar-mini" id="guestAvatarPreview" style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#0ea5a4,#0284c7);color:#ffffff;font-weight:800;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;">?</div>
+            <div class="avatar-mini" id="guestAvatarPreview" style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#0284c7);color:#ffffff;font-weight:800;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;">?</div>
             <div style="text-align:left;">
               <strong style="display:block;font-size:12.5px;color:var(--text);">Upload Profile Picture</strong>
               <span style="font-size:11px;color:var(--muted);">Optional · shown when camera is off</span>
@@ -2506,6 +2587,12 @@
         </div>
       </div>
       <div class="lobby-user-bar">
+        <div class="accent-swatches" title="Choose accent color">
+          <button type="button" class="accent-dot-btn" data-accent-pick="sapphire" title="Royal Sapphire Blue" style="background:#3b82f6;"></button>
+          <button type="button" class="accent-dot-btn" data-accent-pick="violet" title="Amethyst Violet" style="background:#8b5cf6;"></button>
+          <button type="button" class="accent-dot-btn" data-accent-pick="rose" title="Crimson Rose" style="background:#f43f5e;"></button>
+          <button type="button" class="accent-dot-btn" data-accent-pick="amber" title="Warm Amber" style="background:#f59e0b;"></button>
+        </div>
         <button type="button" class="ctrl-btn" id="themeToggleBtn" title="Switch Dark / Light mode">
           <span id="themeToggleLabel">☀️ Light</span>
         </button>
@@ -2562,7 +2649,7 @@
         </div>
       </div>
       <div class="stat-card">
-        <div class="stat-icon"><svg class="ui-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="#10b981" stroke="#10b981"/></svg></div>
+        <div class="stat-icon"><svg class="ui-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="currentColor" stroke="currentColor"/></svg></div>
         <div>
           <div class="stat-num" style="color:var(--green);">Ready</div>
           <div class="stat-label">LiveKit WebRTC</div>
@@ -2628,7 +2715,7 @@
     </div>
     </div><!-- /#meetingsHubView -->
 
-    <!-- ================= CHATS HUB VIEW (Emerald Green Teams-Style Chat + Gemini AI) ================= -->
+    <!-- ================= CHATS HUB VIEW (Royal Sapphire Teams-Style Chat + Gemini AI) ================= -->
     <div id="chatsHubView" class="hidden">
       <aside class="chat-sidebar">
         <div class="chat-sidebar-head">
@@ -3001,7 +3088,7 @@
           <button type="button" class="ctrl-btn" id="closeWhiteboardBtn" style="padding:4px 8px;">✕</button>
         </div>
         <div class="wb-toolbar">
-          <label style="font-size:12px;color:var(--muted);">Color: <input type="color" id="wbColorInput" value="#10b981" /></label>
+          <label style="font-size:12px;color:var(--muted);">Color: <input type="color" id="wbColorInput" value="#3b82f6" /></label>
           <label style="font-size:12px;color:var(--muted);">Size: <input type="range" id="wbSizeInput" min="1" max="16" value="4" /></label>
           <button type="button" class="ctrl-btn" id="wbClearBtn"><svg class="ui-icon xs" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg> Clear Board</button>
           <button type="button" class="ctrl-btn" id="wbDownloadBtn"><svg class="ui-icon xs" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Save PNG</button>
@@ -3568,13 +3655,13 @@
         } else if (bgImageUrl) {
           await lkBgProcessor.switchTo({ mode: 'virtual-background', imagePath: bgImageUrl });
         } else if (mode === 'bg-gradient') {
-          // Generate emerald gradient canvas image for LiveKit processor
+          // Generate royal sapphire gradient canvas image for LiveKit processor
           const gCanvas = document.createElement('canvas');
           gCanvas.width = 1280;
           gCanvas.height = 720;
           const gCtx = gCanvas.getContext('2d');
           const grad = gCtx.createLinearGradient(0, 0, 1280, 720);
-          grad.addColorStop(0, '#134e4a');
+          grad.addColorStop(0, '#1e3a8a');
           grad.addColorStop(0.5, '#16181d');
           grad.addColorStop(1, '#0f172a');
           gCtx.fillStyle = grad;
@@ -5272,15 +5359,28 @@
       if (l1) l1.textContent = labelText;
       if (l2) l2.textContent = labelText;
       const meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute('content', next === 'dark' ? '#0b0f14' : '#f3f6f9');
+      if (meta) meta.setAttribute('content', next === 'dark' ? '#0b0f17' : '#f4f6fb');
     }
     function toggleAppTheme() {
       const cur = document.documentElement.getAttribute('data-theme') || 'dark';
       applyAppTheme(cur === 'dark' ? 'light' : 'dark');
     }
+    function applyAppAccent(accentName) {
+      const allowed = ['sapphire', 'violet', 'rose', 'amber'];
+      const next = allowed.includes(accentName) ? accentName : 'sapphire';
+      document.documentElement.setAttribute('data-accent', next);
+      try { localStorage.setItem('teams_accent', next); } catch {}
+      document.querySelectorAll('.accent-dot-btn[data-accent-pick]').forEach((b) => {
+        b.classList.toggle('active', b.getAttribute('data-accent-pick') === next);
+      });
+    }
     applyAppTheme(localStorage.getItem('teams_theme') || 'dark');
+    applyAppAccent(localStorage.getItem('teams_accent') || 'sapphire');
     document.getElementById('themeToggleBtn')?.addEventListener('click', toggleAppTheme);
     document.getElementById('authThemeToggleBtn')?.addEventListener('click', toggleAppTheme);
+    document.querySelectorAll('.accent-dot-btn[data-accent-pick]').forEach((btn) => {
+      btn.addEventListener('click', () => applyAppAccent(btn.getAttribute('data-accent-pick')));
+    });
 
     // ---- Non-Hanging Auth Session Cache & Timeout Guard ----
     let cachedAuthSession = null;
@@ -5391,21 +5491,32 @@
       if (!confirm(`Delete the entire conversation with "${thread.name}"?`)) return;
 
       if (thread.isCloud) {
+        let deletedViaRpc = false;
         try {
-          const token = await getFreshBearerToken();
-          if (!token) return showToast('Session expired — please sign out and sign back in.');
-          const res = await fetch('/api/chats', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': `Bearer ${token}`,
-            },
-            body: JSON.stringify({ action: 'delete_thread', thread_id: thread.id }),
-          });
-          const data = await res.json().catch(() => ({}));
-          if (!res.ok) return showToast(data.error || 'Could not delete chat on server');
-        } catch (err) {
-          return showToast(err?.message || 'Failed to delete chat');
+          const { data: rpcRes, error: rpcErr } = await withTimeout(
+            supabaseClient.rpc('leave_chat_thread', { p_thread_id: thread.id }),
+            5000
+          );
+          if (!rpcErr && rpcRes?.ok) deletedViaRpc = true;
+        } catch {}
+
+        if (!deletedViaRpc) {
+          try {
+            const token = await getFreshBearerToken();
+            if (!token) return showToast('Session expired — please sign out and sign back in.');
+            const res = await fetch('/api/chats', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`,
+              },
+              body: JSON.stringify({ action: 'delete_thread', thread_id: thread.id }),
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) return showToast(data.error || 'Could not delete chat on server');
+          } catch (err) {
+            return showToast(err?.message || 'Failed to delete chat');
+          }
         }
       }
 
@@ -6542,6 +6653,46 @@
           console.warn('RPC create_or_get_dm unavailable, falling back to /api/chats:', rpcEx?.message);
         }
 
+        // 1.5. Direct browser profiles + RLS lookup (works even before RPC cache reload or without Vercel service key)
+        if (!usedRpc) {
+          try {
+            const { data: profRow, error: profErr } = await withTimeout(
+              supabaseClient
+                .from('profiles')
+                .select('id, email, display_name, avatar_url')
+                .ilike('email', email)
+                .maybeSingle(),
+              4500
+            );
+            if (!profErr && profRow?.id && myEmail) {
+              const members = [myEmail, email].sort();
+              const dmKey = `dm:${members.join('|')}`;
+              displayName = profRow.display_name || email.split('@')[0];
+
+              const { data: existingDm } = await supabaseClient
+                .from('chat_threads')
+                .select('*')
+                .eq('dm_key', dmKey)
+                .maybeSingle();
+
+              if (existingDm?.id) {
+                remote = existingDm;
+                usedRpc = true;
+              } else {
+                const { data: insertedDm, error: insDmErr } = await supabaseClient
+                  .from('chat_threads')
+                  .insert({ dm_key: dmKey, name: displayName, type: 'dm', members })
+                  .select()
+                  .single();
+                if (!insDmErr && insertedDm?.id) {
+                  remote = insertedDm;
+                  usedRpc = true;
+                }
+              }
+            }
+          } catch {}
+        }
+
         // 2. Automatic fallback: Serverless /api/chats endpoint
         if (!usedRpc) {
           const token = await getFreshBearerToken();
@@ -7184,7 +7335,7 @@ Click to join video conference`;
       const moveDraw = (e) => {
         if (!wbDrawing || !wbLast) return;
         const pos = getWbPos(e);
-        const color = document.getElementById('wbColorInput')?.value || '#0ea5a4';
+        const color = document.getElementById('wbColorInput')?.value || '#3b82f6';
         const size = Number(document.getElementById('wbSizeInput')?.value || 4);
         drawWbLine(wbLast, pos, color, size);
         sendDataPayload({ type: 'wb_draw', from: wbLast, to: pos, color, size });
