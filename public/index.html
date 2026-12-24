@@ -1308,12 +1308,21 @@
     }
     .tcal-slot {
       height: 56px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.045);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      flex-direction: column;
+    }
+    .tcal-quarter {
+      flex: 1;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.035);
       cursor: pointer;
       transition: background 0.12s ease;
     }
-    .tcal-slot:hover {
-      background: rgba(99, 102, 241, 0.07);
+    .tcal-quarter:last-child {
+      border-bottom: none;
+    }
+    .tcal-quarter:hover {
+      background: rgba(99, 102, 241, 0.14);
     }
     .tcal-event-block {
       position: absolute;
@@ -3107,6 +3116,30 @@
     .icm-decline { background: #dc2626; color: #ffffff; }
     .icm-decline:hover { background: #ef4444; }
 
+
+    /* ================= v2.3.0: PROFESSIONAL VECTOR SVG ICONS ================= */
+    .ui-icon {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      vertical-align: middle;
+      flex-shrink: 0;
+      display: inline-block;
+    }
+    .ui-icon.lg { width: 20px; height: 20px; }
+    .ui-icon.xl { width: 28px; height: 28px; }
+    .ui-icon.xs { width: 13px; height: 13px; }
+    .stat-icon .ui-icon { width: 20px; height: 20px; color: var(--green); }
+    .icm-ring .ui-icon { width: 30px; height: 30px; color: #10b981; }
+    .ctrl-btn .ui-icon,
+    .nav-tab-btn .ui-icon,
+    .toolbar-menu-item .ui-icon { margin-right: 2px; }
+    .eye-btn .ui-icon { width: 17px; height: 17px; }
+
   </style>
   <script type="module">
     try {
@@ -3194,7 +3227,7 @@
 
           <div class="auth-input-wrap">
             <input id="authPassword" class="auth-input with-eye" type="password" autocomplete="current-password" placeholder="••••••••" />
-            <button type="button" class="eye-btn" id="togglePasswordBtn" title="Show/hide password">👁</button>
+            <button type="button" class="eye-btn" id="togglePasswordBtn" title="Show/hide password"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
           </div>
 
           <div class="auth-row">
@@ -3278,11 +3311,11 @@
           </p>
           <div class="auth-input-wrap">
             <input id="newPasswordInput" class="auth-input with-eye" type="password" autocomplete="new-password" placeholder="New password" />
-            <button type="button" class="eye-btn" id="toggleNewPasswordBtn" title="Show/hide password">👁</button>
+            <button type="button" class="eye-btn" id="toggleNewPasswordBtn" title="Show/hide password"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
           </div>
           <div class="auth-input-wrap">
             <input id="confirmNewPasswordInput" class="auth-input with-eye" type="password" autocomplete="new-password" placeholder="Confirm new password" />
-            <button type="button" class="eye-btn" id="toggleConfirmNewPasswordBtn" title="Show/hide password">👁</button>
+            <button type="button" class="eye-btn" id="toggleConfirmNewPasswordBtn" title="Show/hide password"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
           </div>
           <button type="button" class="btn-green" id="submitNewPasswordBtn">Update Password</button>
           <button type="button" class="auth-toggle-btn" id="cancelResetPasswordBtn">← Back to Sign In</button>
@@ -3302,9 +3335,9 @@
       <div class="lobby-brand">
         <span><span class="accent">Teams</span></span>
         <div class="topbar-nav">
-          <button type="button" class="nav-tab-btn active" id="navMeetingsBtn">📹 Meetings</button>
-          <button type="button" class="nav-tab-btn" id="navChatsBtn">💬 Chats</button>
-          <button type="button" class="nav-tab-btn" id="navCalendarBtn">📅 Calendar</button>
+          <button type="button" class="nav-tab-btn active" id="navMeetingsBtn"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg> Meetings</button>
+          <button type="button" class="nav-tab-btn" id="navChatsBtn"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg> Chats</button>
+          <button type="button" class="nav-tab-btn" id="navCalendarBtn"><svg class="ui-icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> Calendar</button>
         </div>
       </div>
       <div class="lobby-user-bar">
@@ -3340,28 +3373,28 @@
     <!-- Quick Dashboard Stats -->
     <div class="stats-strip">
       <div class="stat-card">
-        <div class="stat-icon">📹</div>
+        <div class="stat-icon"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg></div>
         <div>
           <div class="stat-num" id="statRoomsJoined">0</div>
           <div class="stat-label">Recent Rooms</div>
         </div>
       </div>
       <div class="stat-card">
-        <div class="stat-icon">📝</div>
+        <div class="stat-icon"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg></div>
         <div>
           <div class="stat-num" id="statTranscripts">0</div>
           <div class="stat-label">Saved Transcripts</div>
         </div>
       </div>
       <div class="stat-card">
-        <div class="stat-icon">🖼️</div>
+        <div class="stat-icon"><svg class="ui-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div>
         <div>
           <div class="stat-num" id="statCustomBg">Default</div>
           <div class="stat-label">Virtual Background</div>
         </div>
       </div>
       <div class="stat-card">
-        <div class="stat-icon">🟢</div>
+        <div class="stat-icon"><svg class="ui-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="#10b981" stroke="#10b981"/></svg></div>
         <div>
           <div class="stat-num" style="color:var(--green);">Ready</div>
           <div class="stat-label">LiveKit WebRTC</div>
@@ -3435,14 +3468,14 @@
           <div style="display:flex;gap:4px;">
             <button type="button" class="ctrl-btn" id="addUserEmailBtn" title="Add a registered user to chat">+ Add User</button>
             <button type="button" class="ctrl-btn" id="newChatBtn" title="New DM or group chat">+ New</button>
-            <button type="button" class="ctrl-btn" id="markAllReadBtn" title="Shortcut: Shift+Esc">✓ Read</button>
+            <button type="button" class="ctrl-btn" id="markAllReadBtn" title="Shortcut: Shift+Esc"><svg class="ui-icon xs" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Read</button>
           </div>
         </div>
         <div class="chat-sidebar-search">
           <input id="chatSidebarSearch" type="text" placeholder="Search chats, drafts, or @people..." />
         </div>
         <button type="button" class="chat-archived-toggle" id="toggleArchivedViewBtn">
-          <span>📦 Archived Chats</span>
+          <span style="display:inline-flex;align-items:center;gap:6px;"><svg class="ui-icon" viewBox="0 0 24 24"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg> Archived Chats</span>
           <span id="archivedCountBadge">0</span>
         </button>
         <div class="chat-sidebar-list" id="chatSidebarList"></div>
@@ -3456,20 +3489,20 @@
           </div>
           <div class="chat-main-actions">
             <input id="inChatSearchInput" class="auth-input" type="text" placeholder="Search in chat..." style="padding:6px 10px;font-size:12px;width:140px;" />
-            <button type="button" class="ctrl-btn" id="toggleCompactBtn" title="Compact vs Comfy view">☰ Density</button>
-            <button type="button" class="ctrl-btn" id="chatRecordBtn" title="Record screen & voice from chat">⏺ Rec</button>
-            <button type="button" class="ctrl-btn" id="chatVoiceCallBtn" title="Start voice call (mic only)">📞 Voice</button>
-            <button type="button" class="ctrl-btn active" id="meetNowBtn" title="Start video call from this chat">📹 Video</button>
-            <button type="button" class="ctrl-btn chat-poll-btn" id="openPollsBtn" title="Create & post a poll in chat">📊 Poll</button>
-            <button type="button" class="ctrl-btn" id="askGeminiChatBtn" title="Ask Gemini AI about this chat">✨ Ask Gemini</button>
+            <button type="button" class="ctrl-btn" id="toggleCompactBtn" title="Compact vs Comfy view"><svg class="ui-icon" viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg> Density</button>
+            <button type="button" class="ctrl-btn" id="chatRecordBtn" title="Record screen & voice from chat"><svg class="ui-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/></svg> Rec</button>
+            <button type="button" class="ctrl-btn" id="chatVoiceCallBtn" title="Start voice call (mic only)"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg> Voice</button>
+            <button type="button" class="ctrl-btn active" id="meetNowBtn" title="Start video call from this chat"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg> Video</button>
+            <button type="button" class="ctrl-btn chat-poll-btn" id="openPollsBtn" title="Create & post a poll in chat"><svg class="ui-icon" viewBox="0 0 24 24"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg> Poll</button>
+            <button type="button" class="ctrl-btn" id="askGeminiChatBtn" title="Ask Gemini AI about this chat"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z"/></svg> Ask Gemini</button>
             <div class="popover-wrap">
-              <button type="button" class="ctrl-btn" id="chatMoreMenuBtn" title="More chat options">⋯ More</button>
+              <button type="button" class="ctrl-btn" id="chatMoreMenuBtn" title="More chat options"><svg class="ui-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/><circle cx="5" cy="12" r="1.5"/></svg> More</button>
               <div class="toolbar-menu" id="chatMoreMenu" style="bottom:auto;top:40px;right:0;">
-                <button type="button" class="toolbar-menu-item" id="muteActiveChatBtn"><span>🔕 Mute Chat</span></button>
-                <button type="button" class="toolbar-menu-item" id="archiveActiveChatBtn"><span>📦 Archive Chat</span></button>
+                <button type="button" class="toolbar-menu-item" id="muteActiveChatBtn"><span style="display:inline-flex;align-items:center;gap:8px;"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M13.73 21a2 2 0 0 1-3.46 0"/><path d="M18.63 13A17.89 17.89 0 0 1 18 8"/><path d="M6.26 6.26A5.86 5.86 0 0 0 6 8c0 7-3 9-3 9h14"/><path d="M18 8a6 6 0 0 0-9.33-5"/><line x1="1" y1="1" x2="23" y2="23"/></svg> Mute Chat</span></button>
+                <button type="button" class="toolbar-menu-item" id="archiveActiveChatBtn"><span style="display:inline-flex;align-items:center;gap:8px;"><svg class="ui-icon" viewBox="0 0 24 24"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg> Archive Chat</span></button>
                 <div class="toolbar-menu-divider"></div>
-                <button type="button" class="toolbar-menu-item danger" id="blockActiveChatBtn"><span>🚫 Block User</span></button>
-                <button type="button" class="toolbar-menu-item danger" id="deleteActiveChatBtn"><span>🗑️ Delete Conversation</span></button>
+                <button type="button" class="toolbar-menu-item danger" id="blockActiveChatBtn"><span style="display:inline-flex;align-items:center;gap:8px;"><svg class="ui-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg> Block User</span></button>
+                <button type="button" class="toolbar-menu-item danger" id="deleteActiveChatBtn"><span style="display:inline-flex;align-items:center;gap:8px;"><svg class="ui-icon" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg> Delete Conversation</span></button>
               </div>
             </div>
           </div>
@@ -3485,7 +3518,7 @@
 
         <div id="geminiChatCard" class="gemini-card hidden">
           <div class="gemini-card-head">
-            <span>✨ Gemini AI Assistant</span>
+            <span style="display:inline-flex;align-items:center;gap:6px;"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z"/></svg> Gemini AI Assistant</span>
             <button type="button" class="link-green" id="closeGeminiCardBtn" style="font-size:11px;">Dismiss</button>
           </div>
           <div id="geminiChatOutput"></div>
@@ -3511,10 +3544,10 @@
         <!-- Composer -->
         <div class="hub-composer">
           <div class="hub-composer-row">
-            <label class="ctrl-btn" for="chatFileAttachInput" title="Attach file or photo" style="cursor:pointer;">📎</label>
+            <label class="ctrl-btn" for="chatFileAttachInput" title="Attach file or photo" style="cursor:pointer;"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></label>
             <input id="chatFileAttachInput" type="file" class="hidden" />
             <textarea id="hubChatInput" rows="1" placeholder="Type a message, :smile:, or @everyone..."></textarea>
-            <button type="button" class="ctrl-btn" id="chatVoiceNoteBtn" title="Record & send a voice note" style="padding:8px 10px;">🎙️</button>
+            <button type="button" class="ctrl-btn" id="chatVoiceNoteBtn" title="Record & send a voice note" style="padding:8px 10px;"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></button>
             <button type="button" class="btn-green" id="hubSendBtn" style="width:auto;padding:10px 18px;">Send</button>
           </div>
           <div class="hub-composer-meta">
@@ -3543,7 +3576,7 @@
             <button type="button" class="tcal-view-btn active" data-view="workweek">Work week</button>
             <button type="button" class="tcal-view-btn" data-view="week">Week</button>
           </div>
-          <button type="button" class="ctrl-btn" id="refreshCalendarBtn">↻ Refresh</button>
+          <button type="button" class="ctrl-btn" id="refreshCalendarBtn"><svg class="ui-icon xs" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg> Refresh</button>
           <button type="button" class="btn-green" id="openNewMeetingModalBtn" style="width:auto;padding:8px 14px;font-size:12.5px;">+ New meeting</button>
         </div>
       </div>
@@ -3558,7 +3591,7 @@
     <div id="newMeetingModal" class="tcal-modal-backdrop hidden">
       <div class="tcal-modal">
         <div class="tcal-modal-head">
-          <h3>📅 New meeting</h3>
+          <h3 style="display:flex;align-items:center;gap:8px;"><svg class="ui-icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> New meeting</h3>
           <button type="button" class="ctrl-btn" id="closeNewMeetingModalBtn" style="padding:4px 8px;">✕</button>
         </div>
         <div>
@@ -3567,7 +3600,7 @@
         </div>
         <div>
           <label class="cal-form-label" for="calStartInput">Date &amp; Time</label>
-          <input id="calStartInput" class="auth-input" type="datetime-local" />
+          <input id="calStartInput" class="auth-input" type="datetime-local" step="900" />
         </div>
         <div>
           <label class="cal-form-label" for="calInviteesInput">Invite attendees (comma-separated emails)</label>
@@ -3611,7 +3644,7 @@
       </div>
       <div class="dial-in-bar">
         <input id="dialInEmailInput" type="email" placeholder="Invite / dial in by email..." />
-        <button type="button" id="dialInSendBtn">📞 Call in</button>
+        <button type="button" id="dialInSendBtn"><svg class="ui-icon xs" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg> Call in</button>
       </div>
       <div id="participantsList" class="drawer-body"></div>
     </aside>
@@ -3621,7 +3654,7 @@
       <div class="drawer-header">
         <span>Meeting Chat</span>
         <div style="display:flex;gap:6px;align-items:center;">
-          <button type="button" class="ctrl-btn" id="meetingChatPollBtn" title="Create poll in chat" style="padding:4px 8px;font-size:11px;">📊 Poll</button>
+          <button type="button" class="ctrl-btn" id="meetingChatPollBtn" title="Create poll in chat" style="padding:4px 8px;font-size:11px;"><svg class="ui-icon xs" viewBox="0 0 24 24"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg> Poll</button>
           <button type="button" class="ctrl-btn" id="closeChatBtn" style="padding:4px 8px;">✕</button>
         </div>
       </div>
@@ -3652,9 +3685,9 @@
         <span class="recent-empty" id="transcriptEmptyHint">Click "Transcribe" in the bottom bar to start live speech-to-text transcription.</span>
       </div>
       <div class="transcript-actions">
-        <button type="button" class="ctrl-btn" id="generateSummaryBtn">✨ AI Summary</button>
-        <button type="button" class="ctrl-btn" id="downloadTranscriptBtn">⬇ Download .txt</button>
-        <button type="button" class="ctrl-btn" id="saveTranscriptBtn">💾 Save</button>
+        <button type="button" class="ctrl-btn" id="generateSummaryBtn"><svg class="ui-icon xs" viewBox="0 0 24 24"><path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z"/></svg> AI Summary</button>
+        <button type="button" class="ctrl-btn" id="downloadTranscriptBtn"><svg class="ui-icon xs" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Download .txt</button>
+        <button type="button" class="ctrl-btn" id="saveTranscriptBtn"><svg class="ui-icon xs" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Save</button>
       </div>
     </aside>
 
@@ -3672,7 +3705,7 @@
     <div id="pollsModal" class="teams-modal-backdrop hidden">
       <div class="teams-modal">
         <div class="teams-modal-head">
-          <h3>📊 Live Polls</h3>
+          <h3 style="display:flex;align-items:center;gap:8px;"><svg class="ui-icon" viewBox="0 0 24 24"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg> Live Polls</h3>
           <button type="button" class="ctrl-btn" id="closePollsModalBtn" style="padding:4px 8px;">✕</button>
         </div>
         <div style="display:flex;flex-direction:column;gap:8px;">
@@ -3688,14 +3721,14 @@
     <div id="whiteboardModal" class="teams-modal-backdrop hidden">
       <div class="teams-modal wide">
         <div class="teams-modal-head">
-          <h3>✏️ Shared Whiteboard</h3>
+          <h3 style="display:flex;align-items:center;gap:8px;"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> Shared Whiteboard</h3>
           <button type="button" class="ctrl-btn" id="closeWhiteboardBtn" style="padding:4px 8px;">✕</button>
         </div>
         <div class="wb-toolbar">
           <label style="font-size:12px;color:var(--muted);">Color: <input type="color" id="wbColorInput" value="#6366f1" /></label>
           <label style="font-size:12px;color:var(--muted);">Size: <input type="range" id="wbSizeInput" min="1" max="16" value="4" /></label>
-          <button type="button" class="ctrl-btn" id="wbClearBtn">🗑️ Clear Board</button>
-          <button type="button" class="ctrl-btn" id="wbDownloadBtn">⬇ Save PNG</button>
+          <button type="button" class="ctrl-btn" id="wbClearBtn"><svg class="ui-icon xs" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg> Clear Board</button>
+          <button type="button" class="ctrl-btn" id="wbDownloadBtn"><svg class="ui-icon xs" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Save PNG</button>
         </div>
         <div class="wb-canvas-wrap">
           <canvas id="whiteboardCanvas" width="780" height="400"></canvas>
@@ -3714,7 +3747,7 @@
     <div id="breakoutModal" class="teams-modal-backdrop hidden">
       <div class="teams-modal">
         <div class="teams-modal-head">
-          <h3>🧩 Breakout Rooms</h3>
+          <h3 style="display:flex;align-items:center;gap:8px;"><svg class="ui-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg> Breakout Rooms</h3>
           <button type="button" class="ctrl-btn" id="closeBreakoutModalBtn" style="padding:4px 8px;">✕</button>
         </div>
         <p style="font-size:12.5px;color:var(--muted);">
@@ -3759,19 +3792,19 @@
           <span id="roomCodeBadge" data-room="">Room</span>
           <span class="timer-text" id="meetingTimer">00:00</span>
         </span>
-        <button type="button" class="ctrl-btn" id="copyInviteBtn" title="Copy meeting invite link">🔗 Copy Link</button>
-        <button type="button" class="ctrl-btn" id="quickDialInBtn" title="Dial someone into this meeting">📞 Dial In</button>
+        <button type="button" class="ctrl-btn" id="copyInviteBtn" title="Copy meeting invite link"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg> Copy Link</button>
+        <button type="button" class="ctrl-btn" id="quickDialInBtn" title="Dial someone into this meeting"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg> Dial In</button>
       </div>
 
       <!-- Center: Essential Live Call Controls Only -->
       <div class="controls-center">
-        <button type="button" class="ctrl-btn" id="toggleMicBtn" title="Shortcut: M">🎤 Mic</button>
-        <button type="button" class="ctrl-btn" id="toggleCamBtn" title="Shortcut: V">📷 Cam</button>
-        <button type="button" class="ctrl-btn" id="toggleScreenBtn" title="Share screen">🖥️ Share</button>
+        <button type="button" class="ctrl-btn" id="toggleMicBtn" title="Shortcut: M"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg> Mic</button>
+        <button type="button" class="ctrl-btn" id="toggleCamBtn" title="Shortcut: V"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg> Cam</button>
+        <button type="button" class="ctrl-btn" id="toggleScreenBtn" title="Share screen"><svg class="ui-icon" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg> Share</button>
 
         <!-- Reactions Popover -->
         <div class="popover-wrap">
-          <button type="button" class="ctrl-btn" id="reactToggleBtn" title="Send a reaction">😊 React</button>
+          <button type="button" class="ctrl-btn" id="reactToggleBtn" title="Send a reaction"><svg class="ui-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg> React</button>
           <div class="popover-menu" id="reactionPopover">
             <button type="button" class="reaction-emoji" data-emoji="👍">👍</button>
             <button type="button" class="reaction-emoji" data-emoji="👏">👏</button>
@@ -3781,28 +3814,28 @@
           </div>
         </div>
 
-        <button type="button" class="ctrl-btn" id="raiseHandBtn" title="Shortcut: H">✋ Hand</button>
+        <button type="button" class="ctrl-btn" id="raiseHandBtn" title="Shortcut: H"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg> Hand</button>
 
         <!-- More Meeting Tools Popover (cleanly grouped) -->
         <div class="popover-wrap">
-          <button type="button" class="ctrl-btn" id="moreToolsBtn" title="More meeting tools">⋯ More</button>
+          <button type="button" class="ctrl-btn" id="moreToolsBtn" title="More meeting tools"><svg class="ui-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/><circle cx="5" cy="12" r="1.5"/></svg> More</button>
           <div class="toolbar-menu center-align" id="moreToolsMenu">
             <div class="toolbar-menu-label">Audio &amp; Video</div>
-            <button type="button" class="toolbar-menu-item" id="bgToggleBtn"><span>🖼️ Virtual Background</span><span>›</span></button>
-            <button type="button" class="toolbar-menu-item active" id="toggleNoiseCancelBtn"><span>🎧 Noise Cancel</span><span>ON</span></button>
+            <button type="button" class="toolbar-menu-item" id="bgToggleBtn"><span style="display:inline-flex;align-items:center;gap:8px;"><svg class="ui-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg> Virtual Background</span><span>›</span></button>
+            <button type="button" class="toolbar-menu-item active" id="toggleNoiseCancelBtn"><span style="display:inline-flex;align-items:center;gap:8px;"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg> Noise Cancel</span><span>ON</span></button>
             <button type="button" class="toolbar-menu-item" id="toggleCaptionsBtn"><span>CC Live Captions</span><span>Off</span></button>
 
             <div class="toolbar-menu-divider"></div>
             <div class="toolbar-menu-label">Collaborate</div>
-            <button type="button" class="toolbar-menu-item" id="openWhiteboardBtn"><span>✏️ Shared Whiteboard</span></button>
-            <button type="button" class="toolbar-menu-item" id="toggleAnnotateBtn"><span>🖍️ Annotate Screen</span></button>
-            <button type="button" class="toolbar-menu-item" id="openBreakoutBtn"><span>🧩 Breakout Rooms</span></button>
+            <button type="button" class="toolbar-menu-item" id="openWhiteboardBtn"><span style="display:inline-flex;align-items:center;gap:8px;"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> Shared Whiteboard</span></button>
+            <button type="button" class="toolbar-menu-item" id="toggleAnnotateBtn"><span style="display:inline-flex;align-items:center;gap:8px;"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg> Annotate Screen</span></button>
+            <button type="button" class="toolbar-menu-item" id="openBreakoutBtn"><span style="display:inline-flex;align-items:center;gap:8px;"><svg class="ui-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg> Breakout Rooms</span></button>
 
             <div class="toolbar-menu-divider"></div>
             <div class="toolbar-menu-label">Record &amp; Summary</div>
-            <button type="button" class="toolbar-menu-item" id="toggleRecordBtn"><span>⏺ Record Call</span></button>
-            <button type="button" class="toolbar-menu-item" id="toggleTranscribeBtn"><span>📝 AI Transcript</span></button>
-            <button type="button" class="toolbar-menu-item" id="exportAttendanceBtn"><span>📋 Attendance CSV</span></button>
+            <button type="button" class="toolbar-menu-item" id="toggleRecordBtn"><span style="display:inline-flex;align-items:center;gap:8px;"><svg class="ui-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/></svg> Record Call</span></button>
+            <button type="button" class="toolbar-menu-item" id="toggleTranscribeBtn"><span style="display:inline-flex;align-items:center;gap:8px;"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg> AI Transcript</span></button>
+            <button type="button" class="toolbar-menu-item" id="exportAttendanceBtn"><span style="display:inline-flex;align-items:center;gap:8px;"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Attendance CSV</span></button>
           </div>
 
           <!-- Background Effects Sub-Popover -->
@@ -3823,22 +3856,22 @@
 
       <!-- Right: People, Chat & Host Controls Menu -->
       <div class="controls-right">
-        <button type="button" class="ctrl-btn" id="togglePeopleBtn">👥 People</button>
+        <button type="button" class="ctrl-btn" id="togglePeopleBtn"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> People</button>
         <button type="button" class="ctrl-btn" id="toggleChatBtn">
-          💬 Chat
+          <svg class="ui-icon" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg> Chat
           <span class="badge-dot" id="chatBadge">0</span>
         </button>
 
         <div class="popover-wrap">
-          <button type="button" class="ctrl-btn" id="hostControlsBtn" title="Host & security controls">🛡️ Host</button>
+          <button type="button" class="ctrl-btn" id="hostControlsBtn" title="Host & security controls"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Host</button>
           <div class="toolbar-menu" id="hostControlsMenu">
             <div class="toolbar-menu-label">Host Controls</div>
-            <button type="button" class="toolbar-menu-item" id="muteAllBtn"><span>🔇 Mute All</span></button>
-            <button type="button" class="toolbar-menu-item" id="setMeetingPinBtn"><span>🔑 Meeting PIN</span></button>
-            <button type="button" class="toolbar-menu-item" id="waitingRoomToggleBtn"><span>🚪 Waiting Room</span></button>
-            <button type="button" class="toolbar-menu-item" id="lockRoomBtn"><span>🔒 Lock Room</span></button>
+            <button type="button" class="toolbar-menu-item" id="muteAllBtn"><span style="display:inline-flex;align-items:center;gap:8px;"><svg class="ui-icon" viewBox="0 0 24 24"><line x1="1" y1="1" x2="23" y2="23"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"/><path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg> Mute All</span></button>
+            <button type="button" class="toolbar-menu-item" id="setMeetingPinBtn"><span style="display:inline-flex;align-items:center;gap:8px;"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg> Meeting PIN</span></button>
+            <button type="button" class="toolbar-menu-item" id="waitingRoomToggleBtn"><span style="display:inline-flex;align-items:center;gap:8px;"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M13 4h3a2 2 0 0 1 2 2v14"/><path d="M2 20h3"/><path d="M13 20h9"/><path d="M10 12v.01"/><path d="M13 4.562v16.157a1 1 0 0 1-1.242.97L5 20V5.562a2 2 0 0 1 1.515-1.94l4-1A2 2 0 0 1 13 4.561Z"/></svg> Waiting Room</span></button>
+            <button type="button" class="toolbar-menu-item" id="lockRoomBtn"><span style="display:inline-flex;align-items:center;gap:8px;"><svg class="ui-icon" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Lock Room</span></button>
             <div class="toolbar-menu-divider"></div>
-            <button type="button" class="toolbar-menu-item danger" id="logoutBtn"><span>↪ Log out</span></button>
+            <button type="button" class="toolbar-menu-item danger" id="logoutBtn"><span style="display:inline-flex;align-items:center;gap:8px;"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg> Log out</span></button>
           </div>
         </div>
       </div>
@@ -5689,7 +5722,11 @@
 
 
     // =========================================================
-    // TEAMS CHAT HUB (Emerald Green + Gemini AI)
+    // TEAMS CHAT ENGINE v3.0 — CLEAN REBUILD (Pure Supabase Realtime)
+    // Zero localStorage chat caching; Supabase DB is the single source of truth.
+    // All functionality preserved: DMs, groups, +Add User, realtime popups,
+    // archive/mute/block/delete, edit/delete msgs, reactions, pins, reminders,
+    // forwarding, emoji shortcodes, files/photos, voice notes, search, Gemini AI.
     // =========================================================
     const EMOJI_SHORTCODES = {
       ':smile:': '😊', ':thumbsup:': '👍', ':heart:': '❤️', ':fire:': '🔥',
@@ -5697,9 +5734,13 @@
       ':laugh:': '😂', ':thinking:': '🤔', ':ok:': '👌', ':star:': '⭐',
     };
 
-    // Pure Supabase Realtime (Idea 1): in-memory state only, no localStorage chat cache
-    try { localStorage.removeItem('teams_chats_hub_v1'); localStorage.removeItem('teams_chats_hub_v2'); } catch {}
-    let chatState = {
+    // Purge any legacy localStorage chat caches
+    try {
+      localStorage.removeItem('teams_chats_hub_v1');
+      localStorage.removeItem('teams_chats_hub_v2');
+    } catch {}
+
+    const chatState = {
       activeId: null,
       compact: false,
       drafts: {},
@@ -5707,14 +5748,16 @@
     };
 
     let activeSubTab = 'messages';
+    let showArchivedChats = false;
     let selectedForForward = new Set();
+    let chatRealtimeChannel = null;
 
     function saveChatState() {
-      // No-op in Pure Supabase Realtime mode: Supabase DB is the single source of truth.
+      // Pure Supabase Realtime mode: no localStorage persistence for chat data.
     }
 
     function applyEmojiShortcodes(text) {
-      let out = text;
+      let out = String(text || '');
       Object.entries(EMOJI_SHORTCODES).forEach(([code, emoji]) => {
         out = out.split(code).join(emoji);
       });
@@ -5722,17 +5765,50 @@
     }
 
     function getActiveThread() {
-      return chatState.threads.find((t) => t.id === chatState.activeId) || chatState.threads[0];
+      return chatState.threads.find((t) => t.id === chatState.activeId) || chatState.threads[0] || null;
     }
-
 
     async function getFreshBearerToken() {
       if (!supabaseClient) return null;
       const { data: { session } } = await supabaseClient.auth.getSession();
       if (session?.access_token) return session.access_token;
-      // Attempt silent refresh if token expired
       const { data: refreshed } = await supabaseClient.auth.refreshSession();
       return refreshed?.session?.access_token || null;
+    }
+
+    function formatMsgTime(isoOrDate) {
+      try {
+        const d = isoOrDate ? new Date(isoOrDate) : new Date();
+        return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      } catch {
+        return '';
+      }
+    }
+
+    // ---- Conversation Actions (Mute, Archive, Block, Delete) ----
+    function toggleMuteThread(thread) {
+      if (!thread) return;
+      thread.muted = !thread.muted;
+      renderChatSidebar();
+      renderActiveChat();
+      showToast(thread.muted ? `Muted ${thread.name}` : `Unmuted ${thread.name}`);
+    }
+
+    function toggleArchiveThread(thread) {
+      if (!thread) return;
+      thread.archived = !thread.archived;
+      renderChatSidebar();
+      renderActiveChat();
+      showToast(thread.archived ? `Archived ${thread.name}` : `Restored ${thread.name} from archive`);
+    }
+
+    function toggleBlockThread(thread) {
+      if (!thread) return;
+      if (!thread.blocked && !confirm(`Block "${thread.name}"? You won't be able to send messages until you unblock them.`)) return;
+      thread.blocked = !thread.blocked;
+      renderChatSidebar();
+      renderActiveChat();
+      showToast(thread.blocked ? `Blocked ${thread.name}` : `Unblocked ${thread.name}`);
     }
 
     async function deleteConversation(thread) {
@@ -5751,10 +5827,10 @@
             },
             body: JSON.stringify({ action: 'delete_thread', thread_id: thread.id }),
           });
-          const data = await res.json();
+          const data = await res.json().catch(() => ({}));
           if (!res.ok) return showToast(data.error || 'Could not delete chat on server');
         } catch (err) {
-          return showToast(err.message || 'Failed to delete chat');
+          return showToast(err?.message || 'Failed to delete chat');
         }
       }
 
@@ -5762,58 +5838,12 @@
       if (chatState.activeId === thread.id) {
         chatState.activeId = chatState.threads[0]?.id || null;
       }
-      saveChatState();
       renderChatSidebar();
       renderActiveChat();
       showToast(`Deleted conversation with ${thread.name}`);
     }
 
-
-    let showArchivedChats = false;
-
-    function toggleMuteThread(thread) {
-      if (!thread) return;
-      thread.muted = !thread.muted;
-      saveChatState();
-      renderChatSidebar();
-      renderActiveChat();
-      showToast(thread.muted ? `Muted ${thread.name}` : `Unmuted ${thread.name}`);
-    }
-
-    function toggleArchiveThread(thread) {
-      if (!thread) return;
-      thread.archived = !thread.archived;
-      saveChatState();
-      renderChatSidebar();
-      renderActiveChat();
-      showToast(thread.archived ? `Archived ${thread.name}` : `Restored ${thread.name} from archive`);
-    }
-
-    function toggleBlockThread(thread) {
-      if (!thread) return;
-      if (!thread.blocked && !confirm(`Block "${thread.name}"? You won't be able to send messages until you unblock them.`)) return;
-      thread.blocked = !thread.blocked;
-      saveChatState();
-      renderChatSidebar();
-      renderActiveChat();
-      showToast(thread.blocked ? `Blocked ${thread.name}` : `Unblocked ${thread.name}`);
-    }
-
-    document.getElementById('muteActiveChatBtn')?.addEventListener('click', () => toggleMuteThread(getActiveThread()));
-    document.getElementById('archiveActiveChatBtn')?.addEventListener('click', () => toggleArchiveThread(getActiveThread()));
-    document.getElementById('blockActiveChatBtn')?.addEventListener('click', () => toggleBlockThread(getActiveThread()));
-
-    document.getElementById('toggleArchivedViewBtn')?.addEventListener('click', () => {
-      showArchivedChats = !showArchivedChats;
-      const btn = document.getElementById('toggleArchivedViewBtn');
-      if (btn) btn.querySelector('span').textContent = showArchivedChats ? '← Back to Active Chats' : '📦 Archived Chats';
-      renderChatSidebar();
-    });
-
-    document.getElementById('deleteActiveChatBtn')?.addEventListener('click', () => {
-      deleteConversation(getActiveThread());
-    });
-
+    // ---- Sidebar Rendering ----
     function renderChatSidebar() {
       const list = document.getElementById('chatSidebarList');
       if (!list) return;
@@ -5832,7 +5862,7 @@
           if (isArch) return false;
           const effectiveSec = t.muted ? 'Muted' : (t.section || 'Direct Messages');
           const matchSec = effectiveSec === sec;
-          const matchQ = !q || t.name.toLowerCase().includes(q) || t.messages.some((m) => m.text.toLowerCase().includes(q));
+          const matchQ = !q || t.name.toLowerCase().includes(q) || (t.messages || []).some((m) => (m.text || '').toLowerCase().includes(q));
           return matchSec && matchQ;
         });
         if (!items.length) return;
@@ -5845,7 +5875,8 @@
         items.forEach((t) => {
           const row = document.createElement('div');
           row.className = `chat-thread-item${t.id === chatState.activeId ? ' active' : ''}`;
-          const last = t.messages[t.messages.length - 1];
+          const msgs = t.messages || [];
+          const last = msgs[msgs.length - 1];
           const hasDraft = Boolean(chatState.drafts?.[t.id]?.trim());
           row.innerHTML = `
             <div class="thread-avatar${t.type !== 'dm' ? ' group' : ''}" style="position:relative;">${escapeHtml(getInitials(t.name))}<span class="status-dot ${t.status || 'available'}" style="position:absolute;right:-1px;bottom:-1px;"></span></div>
@@ -5866,7 +5897,6 @@
             chatState.activeId = t.id;
             t.unread = 0;
             document.getElementById('chatsHubView')?.classList.add('mobile-chat-open');
-            saveChatState();
             renderChatSidebar();
             renderActiveChat();
             loadMessagesForThread(t);
@@ -5874,26 +5904,30 @@
           list.appendChild(row);
         });
       });
+
       if (!list.children.length) {
         list.innerHTML = '<div style="padding:20px 14px;text-align:center;color:var(--muted);font-size:12.5px;">No chats yet. Click <strong>+ Add User</strong> above to start messaging.</div>';
       }
     }
 
+    // ---- Active Conversation Rendering ----
     function renderActiveChat() {
       const thread = getActiveThread();
+      const headerTitle = document.getElementById('activeChatHeaderTitle');
+      const msgArea = document.getElementById('hubMessagesArea');
+      const filesArea = document.getElementById('hubFilesArea');
+      const pinnedBanner = document.getElementById('pinnedMessageBanner');
+      const blockedBanner = document.getElementById('blockedChatBanner');
+
       if (!thread) {
-        const headerTitle = document.getElementById('activeChatHeaderTitle');
         if (headerTitle) headerTitle.innerHTML = '<span>No conversation selected</span>';
-        const msgArea = document.getElementById('hubMessagesArea');
         if (msgArea) msgArea.innerHTML = '<div style="margin:auto;text-align:center;color:var(--muted);font-size:13.5px;padding:32px;">No chats yet.<br/>Click <strong style="color:var(--green);">+ Add User</strong> in the sidebar to start a real-time conversation.</div>';
-        const filesArea = document.getElementById('hubFilesArea');
         if (filesArea) filesArea.innerHTML = '<span class="recent-empty">Select a chat to view shared files.</span>';
-        const pinnedBanner = document.getElementById('pinnedMessageBanner');
         if (pinnedBanner) pinnedBanner.classList.add('hidden');
+        if (blockedBanner) blockedBanner.classList.add('hidden');
         return;
       }
 
-      const headerTitle = document.getElementById('activeChatHeaderTitle');
       if (headerTitle) {
         headerTitle.innerHTML = `
           <div class="thread-avatar${thread.type !== 'dm' ? ' group' : ''}" style="width:32px;height:32px;font-size:12px;">${escapeHtml(getInitials(thread.name))}</div>
@@ -5901,22 +5935,21 @@
         `;
       }
 
-      // Sync Mute / Archive / Block button states
       const muteBtn = document.getElementById('muteActiveChatBtn');
       if (muteBtn) {
         muteBtn.classList.toggle('active', Boolean(thread.muted));
-        muteBtn.textContent = thread.muted ? '🔔 Unmute' : '🔕 Mute';
+        muteBtn.textContent = thread.muted ? '🔔 Unmute Chat' : '🔕 Mute Chat';
       }
       const archBtn = document.getElementById('archiveActiveChatBtn');
       if (archBtn) {
         archBtn.classList.toggle('active', Boolean(thread.archived));
-        archBtn.textContent = thread.archived ? '📤 Unarchive' : '📦 Archive';
+        archBtn.textContent = thread.archived ? '📤 Unarchive Chat' : '📦 Archive Chat';
       }
       const blockBtn = document.getElementById('blockActiveChatBtn');
       if (blockBtn) {
-        blockBtn.textContent = thread.blocked ? '✓ Unblock' : '🚫 Block';
+        blockBtn.textContent = thread.blocked ? '✓ Unblock User' : '🚫 Block User';
       }
-      const blockedBanner = document.getElementById('blockedChatBanner');
+
       if (blockedBanner) {
         if (thread.blocked) {
           blockedBanner.classList.remove('hidden');
@@ -5927,26 +5960,22 @@
         }
       }
 
-      // Restore draft & lock composer when blocked
       const composer = document.getElementById('hubChatInput');
       const sendBtn = document.getElementById('hubSendBtn');
       if (composer) {
         composer.disabled = Boolean(thread.blocked);
         composer.placeholder = thread.blocked ? 'Unblock this user to send a message...' : 'Type a message, :smile:, or @everyone...';
+        composer.value = chatState.drafts?.[thread.id] || '';
       }
       if (sendBtn) sendBtn.disabled = Boolean(thread.blocked);
-      if (composer) composer.value = chatState.drafts?.[thread.id] || '';
 
-      // Pinned banner
-      const pinnedBanner = document.getElementById('pinnedMessageBanner');
-      const pinnedMsg = thread.messages.find((m) => m.id === thread.pinnedMessageId);
+      const pinnedMsg = (thread.messages || []).find((m) => m.id === thread.pinnedMessageId);
       if (pinnedBanner) {
         if (pinnedMsg) {
           pinnedBanner.classList.remove('hidden');
           pinnedBanner.innerHTML = `<span>📌 <strong>Pinned:</strong> ${escapeHtml(pinnedMsg.text)}</span><button type="button" class="link-green" id="unpinMsgBtn" style="font-size:11px;">Unpin</button>`;
           document.getElementById('unpinMsgBtn')?.addEventListener('click', () => {
             thread.pinnedMessageId = null;
-            saveChatState();
             renderActiveChat();
           });
         } else {
@@ -5954,36 +5983,39 @@
         }
       }
 
-      const msgArea = document.getElementById('hubMessagesArea');
-      const filesArea = document.getElementById('hubFilesArea');
       if (!msgArea || !filesArea) return;
-
       msgArea.classList.toggle('compact', Boolean(chatState.compact));
       msgArea.classList.toggle('hidden', activeSubTab !== 'messages');
       filesArea.classList.toggle('hidden', activeSubTab !== 'files');
 
       const searchQ = (document.getElementById('inChatSearchInput')?.value || '').trim().toLowerCase();
-
-      // Messages tab
       msgArea.innerHTML = '';
-      thread.messages
-        .filter((m) => !searchQ || m.text.toLowerCase().includes(searchQ) || m.sender.toLowerCase().includes(searchQ))
+
+      (thread.messages || [])
+        .filter((m) => !searchQ || (m.text || '').toLowerCase().includes(searchQ) || (m.sender || '').toLowerCase().includes(searchQ))
         .forEach((m) => {
           const isSelf = m.sender === 'You' || m.sender === currentUserName;
           const wrap = document.createElement('div');
           wrap.className = `hub-msg-row${isSelf ? ' self' : ''}`;
 
-          const senderRow = document.createElement('div');
-          senderRow.className = 'hub-msg-sender';
-          const receiptHtml = isSelf ? `<span class="read-receipt${m.read ? ' read' : ''}" title="${m.read ? 'Read' : 'Sent'}">${m.read ? '✓✓' : '✓'}</span>` : '';
-          const editedHtml = m.edited ? '<span class="msg-edited-tag">(edited)</span>' : '';
-          senderRow.innerHTML = `<strong>${escapeHtml(m.sender)}</strong><span>${escapeHtml(m.time)}</span>${editedHtml}${receiptHtml}${m.reminder ? `<span class="ext-badge">⏰ ${escapeHtml(m.reminder)}</span>` : ''}`;
-          wrap.appendChild(senderRow);
-
           const bubble = document.createElement('div');
           bubble.className = 'hub-bubble';
-          const waTimeHtml = `<span class="wa-meta-inline">${m.edited ? 'edited ' : ''}${escapeHtml(m.time)}${isSelf ? ` <span class="read-receipt${m.read ? ' read' : ''}">${m.read ? '✓✓' : '✓'}</span>` : ''}</span>`;
-          bubble.innerHTML = escapeHtml(m.text).replace(/@everyone/g, '<strong style="color:#a5b4fc;">@everyone</strong>') + waTimeHtml;
+          if (m.failed) {
+            bubble.style.borderColor = '#ef4444';
+            bubble.style.background = 'rgba(239, 68, 68, 0.2)';
+          }
+
+          const statusIcon = !isSelf
+            ? ''
+            : m.failed
+              ? '<span class="read-receipt" style="color:#fca5a5;" title="Failed to send">!</span>'
+              : m.pending
+                ? '<span class="read-receipt" title="Sending...">⏳</span>'
+                : `<span class="read-receipt${m.read ? ' read' : ''}" title="${m.read ? 'Read' : 'Sent'}">${m.read ? '✓✓' : '✓'}</span>`;
+
+          const waTimeHtml = `<span class="wa-meta-inline">${m.edited ? 'edited ' : ''}${escapeHtml(m.time || '')}${m.reminder ? ` ⏰` : ''} ${statusIcon}</span>`;
+          bubble.innerHTML = escapeHtml(m.text || '').replace(/@everyone/g, '<strong style="color:#a5b4fc;">@everyone</strong>') + waTimeHtml;
+
           if (m.file) {
             const fBox = document.createElement('div');
             fBox.style.marginTop = '6px';
@@ -5999,7 +6031,7 @@
           }
           wrap.appendChild(bubble);
 
-          // Reactions row
+          // Reactions
           const reactEntries = Object.entries(m.reactions || {}).filter(([, c]) => c > 0);
           if (reactEntries.length) {
             const rRow = document.createElement('div');
@@ -6011,7 +6043,6 @@
               pill.textContent = `${em} ${count}`;
               pill.addEventListener('click', () => {
                 m.reactions[em] = (m.reactions[em] || 0) + 1;
-                saveChatState();
                 renderActiveChat();
               });
               rRow.appendChild(pill);
@@ -6031,7 +6062,6 @@
             b.addEventListener('click', () => {
               m.reactions = m.reactions || {};
               m.reactions[em] = (m.reactions[em] || 0) + 1;
-              saveChatState();
               renderActiveChat();
             });
             acts.appendChild(b);
@@ -6043,7 +6073,6 @@
           pinBtn.textContent = '📌 Pin';
           pinBtn.addEventListener('click', () => {
             thread.pinnedMessageId = m.id;
-            saveChatState();
             renderActiveChat();
             showToast('Message pinned');
           });
@@ -6058,7 +6087,6 @@
             const when = prompt('Remind me about this message at (e.g. Tomorrow 9am):', 'Today 3pm');
             if (when) {
               m.reminder = when.trim();
-              saveChatState();
               renderActiveChat();
               showToast(`Reminder set: ${m.reminder}`);
             }
@@ -6096,7 +6124,6 @@
               if (updated !== null && updated.trim()) {
                 m.text = applyEmojiShortcodes(updated.trim());
                 m.edited = true;
-                saveChatState();
                 renderActiveChat();
                 showToast('Message edited');
               }
@@ -6109,7 +6136,7 @@
             delBtn.textContent = '🗑️ Delete';
             delBtn.addEventListener('click', async () => {
               if (!confirm('Delete this message?')) return;
-              if (thread.isCloud) {
+              if (thread.isCloud && !String(m.id).startsWith('tmp-')) {
                 try {
                   const token = await getFreshBearerToken();
                   if (token) {
@@ -6122,7 +6149,6 @@
                 } catch {}
               }
               thread.messages = thread.messages.filter((x) => x.id !== m.id);
-              saveChatState();
               renderChatSidebar();
               renderActiveChat();
               showToast('Message deleted');
@@ -6137,7 +6163,7 @@
 
       // Files & Photos tab
       filesArea.innerHTML = '';
-      const mediaMsgs = thread.messages.filter((m) => m.file);
+      const mediaMsgs = (thread.messages || []).filter((m) => m.file);
       if (!mediaMsgs.length) {
         filesArea.innerHTML = '<span class="recent-empty">No files or photos shared in this chat yet. Click 📎 to attach one.</span>';
       } else {
@@ -6183,7 +6209,7 @@
       card?.classList.remove('hidden');
       if (out) out.innerHTML = '<span style="color:var(--muted);">Asking Gemini AI...</span>';
 
-      const ctx = thread.messages.slice(-10).map((m) => `${m.sender} (${m.time}): ${m.text}`).join('\n');
+      const ctx = (thread.messages || []).slice(-10).map((m) => `${m.sender} (${m.time}): ${m.text}`).join('\n');
       try {
         const headers = { 'Content-Type': 'application/json' };
         const _tok = await getFreshBearerToken();
@@ -6201,7 +6227,7 @@
               : 'Summarize the key points and action items from this conversation.',
           }),
         });
-        const data = await res.json();
+        const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.error || 'Gemini request failed');
         if (out) out.innerHTML = escapeHtml(data.answer || '').replace(/\n/g, '<br/>');
       } catch (err) {
@@ -6209,12 +6235,11 @@
       }
     }
 
-    let chatRealtimeChannel = null;
-
+    // ---- Direct Supabase Realtime Subscription (INSERT + DELETE) ----
     function subscribeToChatRealtime() {
       if (chatRealtimeChannel || !supabaseClient) return;
       chatRealtimeChannel = supabaseClient
-        .channel('teams-chat-messages')
+        .channel('teams-chat-v3')
         .on(
           'postgres_changes',
           { event: 'INSERT', schema: 'public', table: 'chat_messages' },
@@ -6223,32 +6248,30 @@
             if (!row) return;
             const thread = chatState.threads.find((t) => t.id === row.thread_id);
             if (!thread) {
-              // New incoming DM thread from another user — reload threads
               loadChatThreadsFromSupabase();
               return;
             }
+            thread.messages = thread.messages || [];
             if (thread.messages.some((m) => m.id === row.id)) return;
-            const timeStr = row.created_at
-              ? new Date(row.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-              : new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
             thread.messages.push({
               id: row.id,
               sender: row.sender_name || row.sender_email || 'Member',
               sender_email: row.sender_email || '',
               text: row.text || '',
-              time: timeStr,
+              time: formatMsgTime(row.created_at),
               reactions: row.reactions || {},
               file: row.file_data || null,
               reminder: null,
             });
+
             if (thread.id !== chatState.activeId && !thread.muted && !thread.blocked) {
               thread.unread = (thread.unread || 0) + 1;
             }
-            saveChatState();
             renderChatSidebar();
             if (thread.id === chatState.activeId) renderActiveChat();
 
-            // Trigger bottom-right chat popup or center-screen incoming call popup
+            // Trigger bottom-right chat popup OR center-screen incoming call popup
             const myEmailLower = (document.getElementById('userGreeting')?.textContent || '').trim().toLowerCase();
             const isFromOther = (row.sender_email || '').toLowerCase() !== myEmailLower;
             if (isFromOther && !thread.muted && !thread.blocked) {
@@ -6265,6 +6288,20 @@
                 }
               }
             }
+          }
+        )
+        .on(
+          'postgres_changes',
+          { event: 'DELETE', schema: 'public', table: 'chat_messages' },
+          (payload) => {
+            const oldRow = payload.old;
+            if (!oldRow?.id) return;
+            const thread = chatState.threads.find((t) => t.id === oldRow.thread_id) ||
+              chatState.threads.find((t) => (t.messages || []).some((m) => m.id === oldRow.id));
+            if (!thread) return;
+            thread.messages = (thread.messages || []).filter((m) => m.id !== oldRow.id);
+            renderChatSidebar();
+            if (thread.id === chatState.activeId) renderActiveChat();
           }
         )
         .subscribe();
@@ -6289,23 +6326,21 @@
 
         if (Array.isArray(rows)) {
           rows.forEach((remote) => {
-            const existing = chatState.threads.find((t) => t.id === remote.id);
+            if (chatState.threads.some((t) => t.id === remote.id)) return;
             const otherEmail = (remote.members || []).find((e) => String(e).toLowerCase() !== myEmail) || remote.name || 'Chat';
             const displayName = remote.name || otherEmail.split('@')[0];
-            if (!existing) {
-              chatState.threads.push({
-                id: remote.id,
-                name: displayName,
-                email: otherEmail,
-                type: remote.type || 'dm',
-                section: remote.type === 'group' ? 'Pinned' : 'Direct Messages',
-                pinnedMessageId: remote.pinned_message_id || null,
-                unread: 0,
-                external: false,
-                isCloud: true,
-                messages: [],
-              });
-            }
+            chatState.threads.push({
+              id: remote.id,
+              name: displayName,
+              email: otherEmail,
+              type: remote.type || 'dm',
+              section: remote.type === 'group' ? 'Pinned' : 'Direct Messages',
+              pinnedMessageId: remote.pinned_message_id || null,
+              unread: 0,
+              external: false,
+              isCloud: true,
+              messages: [],
+            });
           });
           renderChatSidebar();
         }
@@ -6334,9 +6369,7 @@
             sender: row.sender_name || row.sender_email || 'Member',
             sender_email: row.sender_email || '',
             text: row.text || '',
-            time: row.created_at
-              ? new Date(row.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-              : '',
+            time: formatMsgTime(row.created_at),
             reactions: row.reactions || {},
             file: row.file_data || null,
             reminder: null,
@@ -6357,29 +6390,33 @@
       if (!raw && !filePayload) return;
 
       const text = applyEmojiShortcodes(raw || (filePayload ? `Shared ${filePayload.name}` : ''));
-      const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const tmpId = `tmp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
       const localMsg = {
-        id: `msg-${Date.now()}`,
+        id: tmpId,
         sender: 'You',
         text,
-        time,
+        time: formatMsgTime(),
         reactions: {},
         file: filePayload,
         reminder: null,
+        pending: Boolean(thread.isCloud),
+        failed: false,
       };
 
+      thread.messages = thread.messages || [];
       thread.messages.push(localMsg);
       input.value = '';
       delete chatState.drafts[thread.id];
-      saveChatState();
       renderChatSidebar();
       renderActiveChat();
 
-      // Pure Supabase Realtime (Idea 1): insert directly into chat_messages
       if (thread.isCloud && supabaseClient) {
         try {
           const { data: { session } } = await supabaseClient.auth.getSession();
           if (!session?.user) {
+            localMsg.pending = false;
+            localMsg.failed = true;
+            renderActiveChat();
             showToast('Session expired — please sign in again.');
             return;
           }
@@ -6397,20 +6434,38 @@
             .select()
             .single();
 
+          localMsg.pending = false;
           if (error) {
-            console.warn('Direct Supabase insert error:', error.message);
-            showToast(`Could not send message: ${error.message}`);
+            localMsg.failed = true;
+            showToast(`Could not send: ${error.message}`);
           } else if (inserted) {
             localMsg.id = inserted.id;
+            localMsg.time = formatMsgTime(inserted.created_at);
           }
+          renderChatSidebar();
+          renderActiveChat();
         } catch (err) {
-          console.warn('Cloud message send failed:', err);
+          localMsg.pending = false;
+          localMsg.failed = true;
+          renderActiveChat();
           showToast('Could not deliver message to Supabase');
         }
       }
     }
 
-    // Wire up Chat Hub navigation & controls
+    // ---- Wire Up Chat Controls & Navigation ----
+    document.getElementById('muteActiveChatBtn')?.addEventListener('click', () => toggleMuteThread(getActiveThread()));
+    document.getElementById('archiveActiveChatBtn')?.addEventListener('click', () => toggleArchiveThread(getActiveThread()));
+    document.getElementById('blockActiveChatBtn')?.addEventListener('click', () => toggleBlockThread(getActiveThread()));
+    document.getElementById('deleteActiveChatBtn')?.addEventListener('click', () => deleteConversation(getActiveThread()));
+
+    document.getElementById('toggleArchivedViewBtn')?.addEventListener('click', () => {
+      showArchivedChats = !showArchivedChats;
+      const btn = document.getElementById('toggleArchivedViewBtn');
+      if (btn) btn.querySelector('span').textContent = showArchivedChats ? '← Back to Active Chats' : '📦 Archived Chats';
+      renderChatSidebar();
+    });
+
     document.getElementById('navMeetingsBtn')?.addEventListener('click', () => {
       document.getElementById('navMeetingsBtn')?.classList.add('active');
       document.getElementById('navChatsBtn')?.classList.remove('active');
@@ -6419,7 +6474,9 @@
       document.getElementById('chatsHubView')?.classList.add('hidden');
       document.getElementById('calendarHubView')?.classList.add('hidden');
     });
+
     document.getElementById('navChatsBtn')?.addEventListener('click', async () => {
+      if (!supabaseClient) return showToast('Supabase credentials are not configured yet');
       const { data: { session } } = await supabaseClient.auth.getSession();
       if (!session?.user || isGuestMode) {
         showToast('Sign in with an account to access Chats');
@@ -6444,7 +6501,6 @@
       const thread = getActiveThread();
       if (!thread) return;
       chatState.drafts[thread.id] = e.target.value;
-      saveChatState();
       if (typeof broadcastTyping === 'function') broadcastTyping(thread);
     });
     document.getElementById('hubChatInput')?.addEventListener('keydown', (e) => {
@@ -6491,21 +6547,18 @@
       };
       chatState.threads.unshift(newThread);
       chatState.activeId = newThread.id;
-      saveChatState();
       renderChatSidebar();
       renderActiveChat();
     });
 
     document.getElementById('markAllReadBtn')?.addEventListener('click', () => {
       chatState.threads.forEach((t) => { t.unread = 0; });
-      saveChatState();
       renderChatSidebar();
       showToast('All chats marked as read');
     });
 
     document.getElementById('toggleCompactBtn')?.addEventListener('click', () => {
       chatState.compact = !chatState.compact;
-      saveChatState();
       renderActiveChat();
       showToast(chatState.compact ? 'Compact view enabled' : 'Comfy view enabled');
     });
@@ -6517,8 +6570,7 @@
 
     document.getElementById('meetNowBtn')?.addEventListener('click', () => {
       const thread = getActiveThread();
-      const slug = generateRoomSlug(thread?.name || 'team-chat');
-      joinRoom(slug);
+      joinRoom(generateRoomSlug(thread?.name || 'team-chat'));
     });
 
     document.querySelectorAll('.chat-subtab').forEach((btn) => {
@@ -6534,10 +6586,11 @@
       const src = getActiveThread();
       const dst = chatState.threads.find((t) => t.id === targetId);
       if (!src || !dst) return;
-      const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      src.messages
+      const time = formatMsgTime();
+      (src.messages || [])
         .filter((m) => selectedForForward.has(m.id))
         .forEach((m) => {
+          dst.messages = dst.messages || [];
           dst.messages.push({
             id: `fwd-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
             sender: `You (fwd from ${m.sender})`,
@@ -6550,7 +6603,6 @@
         });
       selectedForForward.clear();
       updateForwardBar();
-      saveChatState();
       renderChatSidebar();
       renderActiveChat();
       showToast(`Forwarded to ${dst.name}`);
@@ -6561,7 +6613,6 @@
       renderActiveChat();
     });
 
-    // Shift + Esc marks all chats as read
     window.addEventListener('keydown', (e) => {
       if (e.shiftKey && e.key === 'Escape') {
         document.getElementById('markAllReadBtn')?.click();
@@ -6805,8 +6856,6 @@
     }
 
     async function loadCalendarMeetings() {
-      const listEl = document.getElementById('calendarEventsList');
-      if (!listEl) return;
       try {
         const token = await getFreshBearerToken();
         if (token) {
@@ -6845,7 +6894,10 @@
       if (!modal) return;
       if (prefillDate) {
         const pad = (n) => String(n).padStart(2, '0');
-        const val = `${prefillDate.getFullYear()}-${pad(prefillDate.getMonth() + 1)}-${pad(prefillDate.getDate())}T${pad(prefillDate.getHours())}:00`;
+        const mins = Math.round(prefillDate.getMinutes() / 15) * 15;
+        const adj = new Date(prefillDate);
+        adj.setMinutes(mins, 0, 0);
+        const val = `${adj.getFullYear()}-${pad(adj.getMonth() + 1)}-${pad(adj.getDate())}T${pad(adj.getHours())}:${pad(adj.getMinutes())}`;
         document.getElementById('calStartInput').value = val;
       }
       modal.classList.remove('hidden');
@@ -6918,11 +6970,18 @@
         for (let h = START_HOUR; h <= END_HOUR; h++) {
           const slot = document.createElement('div');
           slot.className = 'tcal-slot';
-          slot.title = `Click to schedule at ${h}:00`;
-          slot.addEventListener('click', () => {
-            const pick = new Date(d);
-            pick.setHours(h, 0, 0, 0);
-            openNewMeetingModal(pick);
+          [0, 15, 30, 45].forEach((m) => {
+            const q = document.createElement('div');
+            q.className = 'tcal-quarter';
+            const padM = String(m).padStart(2, '0');
+            const label = m === 0 ? `${h}:00` : m === 15 ? `${h}:15 (quarter past)` : m === 30 ? `${h}:30 (half past)` : `${h}:45 (quarter to)`;
+            q.title = `Click to schedule at ${label}`;
+            q.addEventListener('click', () => {
+              const pick = new Date(d);
+              pick.setHours(h, m, 0, 0);
+              openNewMeetingModal(pick);
+            });
+            slot.appendChild(q);
           });
           col.appendChild(slot);
         }
@@ -7880,7 +7939,7 @@ Click to join video conference`;
     <div id="addUserModal" class="teams-modal-backdrop hidden">
       <div class="teams-modal">
         <div class="teams-modal-head">
-          <h3>👤 Add User by Email</h3>
+          <h3 style="display:flex;align-items:center;gap:8px;"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg> Add User by Email</h3>
           <button type="button" class="ctrl-btn" id="closeAddUserModalBtn" style="padding:4px 8px;">✕</button>
         </div>
         <div id="addUserInputStep">
@@ -7900,13 +7959,13 @@ Click to join video conference`;
           <p style="font-size:12.5px;color:var(--muted);">
             <strong id="notFoundEmailText" style="color:var(--text);"></strong> is not registered with Teams yet. Click <strong>Invite User</strong> below to share the registration link.
           </p>
-          <button type="button" class="btn-green" id="inviteUserBtn">📩 Invite User</button>
+          <button type="button" class="btn-green" id="inviteUserBtn"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg> Invite User</button>
           <div id="inviteLinkResult" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
             <span style="font-size:11.5px;color:var(--muted);">Share this registration link with them:</span>
             <div class="invite-link-box" id="inviteLinkUrlText"></div>
             <div class="invite-actions-row">
-              <button type="button" class="btn-outline-green" id="copyInviteRegisterLinkBtn">📋 Copy Link</button>
-              <a id="mailtoInviteBtn" class="btn-outline-green" style="text-decoration:none;" href="#">✉️ Open Email</a>
+              <button type="button" class="btn-outline-green" id="copyInviteRegisterLinkBtn"><svg class="ui-icon xs" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy Link</button>
+              <a id="mailtoInviteBtn" class="btn-outline-green" style="text-decoration:none;" href="#"><svg class="ui-icon xs" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg> Open Email</a>
             </div>
           </div>
           <div class="invite-actions-row">
@@ -7933,7 +7992,7 @@ Click to join video conference`;
   <!-- Center-Screen Incoming Call Popup -->
   <div id="incomingCallModal" class="hidden">
     <div class="icm-card">
-      <div class="icm-ring">📞</div>
+      <div class="icm-ring"><svg class="ui-icon xl" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div>
       <div class="icm-title" id="icmCaller">Incoming call</div>
       <div class="icm-sub" id="icmSub">Someone is calling you to join a meeting.</div>
       <div class="icm-actions">
