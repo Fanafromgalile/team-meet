@@ -65,7 +65,11 @@ export default async function handler(req, res) {
         (u) => (u.email || '').toLowerCase() === targetEmail
       );
       if (!targetUser) {
-        return res.status(404).json({ error: 'No registered user found with that email' });
+        return res.status(404).json({
+          error: 'User does not exist',
+          userNotFound: true,
+          target_email: targetEmail,
+        });
       }
 
       const members = [myEmail, targetEmail].sort();

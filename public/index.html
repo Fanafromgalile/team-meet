@@ -13,7 +13,7 @@
 
   <!-- Supabase JS & LiveKit Client SDK -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdn.jsdelivr.net/npm/livekit-client@2/dist/livekit-client.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/livekit-client@2.26.3/dist/livekit-client.umd.min.js"></script>
   <!-- MediaPipe Selfie Segmentation for true person cutout virtual backgrounds -->
   <script src="https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/selfie_segmentation.js" crossorigin="anonymous"></script>
 
@@ -2694,6 +2694,116 @@
     }
     .dial-in-bar button:hover { background: #818cf8; }
 
+
+    /* ================= v1.2: WHATSAPP / TELEGRAM STYLE CHATS ================= */
+    #chatsHubView {
+      background: #0b0f1c;
+      border-radius: 16px;
+    }
+    .hub-messages-area {
+      background:
+        radial-gradient(circle at 20% 20%, rgba(99, 102, 241, 0.05), transparent 50%),
+        #090c17;
+      padding: 16px 20px;
+      gap: 6px;
+    }
+    .hub-msg-row {
+      max-width: 78%;
+    }
+    .hub-msg-sender {
+      display: none; /* WhatsApp-style clean bubbles inside DMs */
+    }
+    .hub-bubble {
+      padding: 8px 12px 6px;
+      border-radius: 14px 14px 14px 4px;
+      background: #171d31;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 14px;
+      line-height: 1.42;
+      min-width: 84px;
+    }
+    .hub-msg-row.self .hub-bubble {
+      background: linear-gradient(135deg, #4f46e5, #4338ca);
+      border-color: rgba(129, 140, 248, 0.35);
+      color: #ffffff;
+      border-radius: 14px 14px 4px 14px;
+    }
+    .wa-meta-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      float: right;
+      margin: 4px 0 0 10px;
+      font-size: 10.5px;
+      color: rgba(255, 255, 255, 0.65);
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+    .wa-meta-inline .read-receipt {
+      margin-left: 1px;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.7);
+    }
+    .wa-meta-inline .read-receipt.read {
+      color: #7dd3fc;
+    }
+    .chat-mobile-back-btn {
+      display: none;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 5px 9px;
+      border-radius: 8px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .hub-composer {
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+      background: #0d111e;
+    }
+    .hub-composer-row {
+      border-radius: 999px;
+      padding: 5px 6px 5px 10px;
+      background: #151b2e;
+    }
+    .hub-composer #hubSendBtn {
+      border-radius: 999px !important;
+      padding: 8px 16px !important;
+      min-width: 42px;
+    }
+    @media (max-width: 820px) {
+      .chat-mobile-back-btn { display: inline-flex; }
+      #chatsHubView {
+        grid-template-columns: 1fr;
+        height: calc(100dvh - 88px);
+        min-height: 70dvh;
+      }
+      #chatsHubView.mobile-chat-open .chat-sidebar { display: none; }
+      #chatsHubView:not(.mobile-chat-open) .chat-main { display: none; }
+      .chat-sidebar { max-height: none; border-bottom: none; }
+      .hub-msg-row { max-width: 88%; }
+    }
+
+
+    /* ================= v1.3: ADD USER & INVITE USER MODAL ================= */
+    .invite-link-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-green);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      color: #a5b4fc;
+      word-break: break-all;
+      user-select: all;
+    }
+    .invite-actions-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
   </style>
   <script type="module">
     try {
@@ -3038,6 +3148,7 @@
 
       <section class="chat-main">
         <div class="chat-main-header">
+          <button type="button" class="chat-mobile-back-btn" id="chatMobileBackBtn" title="Back to chats">←</button>
           <div class="chat-main-title" id="activeChatHeaderTitle">
             <span>Select a chat</span>
           </div>
@@ -4120,9 +4231,9 @@
         showScreen('authScreen');
         return;
       }
-      const { data: { session } } = await supabaseClient.auth.getSession();
-          if (session?.access_token) {
-            headers['Authorization'] = `Bearer ${session.access_token}`;
+          const _audioTok = await getFreshBearerToken();
+          if (_audioTok) {
+            headers['Authorization'] = `Bearer ${_audioTok}`;
           }
 
           const res = await fetch('/api/ai-transcribe', {
@@ -4591,9 +4702,47 @@
     }
 
     // ================= 2. JOIN / CREATE ROOM =================
+    async function safeEnableMedia(targetRoom, wantMic, wantCam) {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast('Camera/Mic unavailable (use HTTPS link on mobile) — joined in listen-only mode');
+        return { mic: false, cam: false };
+      }
+      let micOk = false;
+      let camOk = false;
+      if (wantMic) {
+        try {
+          await targetRoom.localParticipant.setMicrophoneEnabled(true);
+          micOk = true;
+        } catch (err) {
+          console.warn('Mobile mic enable fallback:', err);
+          showToast('Microphone blocked or busy — joined muted');
+        }
+      }
+      if (wantCam) {
+        try {
+          await targetRoom.localParticipant.setCameraEnabled(true);
+          camOk = true;
+        } catch (err) {
+          console.warn('Mobile cam enable fallback:', err);
+          showToast('Camera blocked or unavailable — joined audio-only');
+        }
+      }
+      return { mic: micOk, cam: camOk };
+    }
+
+    function attachMobileSafeVideo(track, className) {
+      const el = track.attach();
+      el.className = className;
+      el.setAttribute('playsinline', '');
+      el.setAttribute('webkit-playsinline', '');
+      el.autoplay = true;
+      el.muted = className === 'camera-video' && el.closest?.('.local');
+      return el;
+    }
+
     async function joinRoom(roomInput, pin = '') {
-      const { data: { session } } = await supabaseClient.auth.getSession();
-      if (!session?.access_token) return showToast('Please sign in first');
+      const token = await getFreshBearerToken();
+      if (!token) return showToast('Please sign in first');
 
       const roomName = (roomInput || document.getElementById('roomInput')?.value || '').toString().trim();
       if (!roomName) return showToast('Please enter a room code');
@@ -4604,7 +4753,7 @@
         if (pin) params.set('pin', pin);
         const res = await fetch(`/api/livekit-token?${params.toString()}`, {
           method: 'GET',
-          headers: { Authorization: `Bearer ${session.access_token}` },
+          headers: { Authorization: `Bearer ${token}` },
         });
         const data = await res.json();
         if (res.status === 403 && data.pinRequired) {
@@ -4665,7 +4814,7 @@
 
         room.on(RoomEvent.TrackSubscribed, (track, pub, participant) => {
           if (track.kind === Track.Kind.Audio) {
-            document.getElementById('remoteAudioContainer')?.appendChild(track.attach());
+            const aEl = track.attach(); aEl.autoplay = true; aEl.setAttribute('playsinline', ''); document.getElementById('remoteAudioContainer')?.appendChild(aEl);
             return;
           }
           if (pub.source === Track.Source.ScreenShare) {
@@ -4794,11 +4943,15 @@
         });
 
         await room.connect(livekitUrl, data.token);
+        try { if (room.startAudio) await room.startAudio(); } catch {}
         getOrCreateTile(room.localParticipant.identity, currentUserName, true);
         room.remoteParticipants.forEach((p) => getOrCreateTile(p.identity, p.name || 'Guest', false));
 
-        await room.localParticipant.setMicrophoneEnabled(micEnabled);
-        await room.localParticipant.setCameraEnabled(camEnabled);
+        const mediaState = await safeEnableMedia(room, micEnabled, camEnabled);
+        micEnabled = mediaState.mic;
+        camEnabled = mediaState.cam;
+        document.getElementById(`tile-${room.localParticipant.identity}`)?.classList.toggle('cam-off', !camEnabled);
+        updateParticipantMicUI(room.localParticipant.identity, !micEnabled);
 
         await sendDataPayload({ type: 'profile', avatarUrl: getMyAvatarData(), name: currentUserName });
         await sendDataPayload({ type: 'profile_request' });
@@ -4892,7 +5045,7 @@
         });
         room.on(RoomEvent.TrackSubscribed, (track, pub, participant) => {
           if (track.kind === Track.Kind.Audio) {
-            document.getElementById('remoteAudioContainer')?.appendChild(track.attach());
+            const aEl = track.attach(); aEl.autoplay = true; aEl.setAttribute('playsinline', ''); document.getElementById('remoteAudioContainer')?.appendChild(aEl);
             return;
           }
           if (pub.source === Track.Source.ScreenShare) {
@@ -4983,11 +5136,15 @@
         });
 
         await room.connect(livekitUrl, data.token);
+        try { if (room.startAudio) await room.startAudio(); } catch {}
         getOrCreateTile(room.localParticipant.identity, guestName, true);
         room.remoteParticipants.forEach((p) => getOrCreateTile(p.identity, p.name || 'Guest', false));
 
-        await room.localParticipant.setMicrophoneEnabled(micEnabled);
-        await room.localParticipant.setCameraEnabled(camEnabled);
+        const gMediaState = await safeEnableMedia(room, micEnabled, camEnabled);
+        micEnabled = gMediaState.mic;
+        camEnabled = gMediaState.cam;
+        document.getElementById(`tile-${room.localParticipant.identity}`)?.classList.toggle('cam-off', !camEnabled);
+        updateParticipantMicUI(room.localParticipant.identity, !micEnabled);
 
         await sendDataPayload({ type: 'profile', avatarUrl: getMyAvatarData(), name: guestName });
         await sendDataPayload({ type: 'profile_request' });
@@ -5191,11 +5348,11 @@
     });
 
     async function callHostAction(action, extra = {}) {
-      const { data: { session } } = await supabaseClient.auth.getSession();
-      if (!session?.access_token) return showToast('Not signed in');
+      const token = await getFreshBearerToken();
+      if (!token) return showToast('Not signed in');
       const res = await fetch('/api/host-action', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
         body: JSON.stringify({ action, room: currentRoomName, ...extra }),
       });
       const data = await res.json();
@@ -5405,6 +5562,7 @@
           row.addEventListener('click', () => {
             chatState.activeId = t.id;
             t.unread = 0;
+            document.getElementById('chatsHubView')?.classList.add('mobile-chat-open');
             saveChatState();
             renderChatSidebar();
             renderActiveChat();
@@ -5521,7 +5679,8 @@
 
           const bubble = document.createElement('div');
           bubble.className = 'hub-bubble';
-          bubble.innerHTML = escapeHtml(m.text).replace(/@everyone/g, '<strong style="color:var(--green);">@everyone</strong>');
+          const waTimeHtml = `<span class="wa-meta-inline">${m.edited ? 'edited ' : ''}${escapeHtml(m.time)}${isSelf ? ` <span class="read-receipt${m.read ? ' read' : ''}">${m.read ? '✓✓' : '✓'}</span>` : ''}</span>`;
+          bubble.innerHTML = escapeHtml(m.text).replace(/@everyone/g, '<strong style="color:#a5b4fc;">@everyone</strong>') + waTimeHtml;
           if (m.file) {
             const fBox = document.createElement('div');
             fBox.style.marginTop = '6px';
@@ -6162,8 +6321,63 @@
     // =========================================================
     // ADD REGISTERED USER BY EMAIL IN CHATS
     // =========================================================
-    document.getElementById('addUserEmailBtn')?.addEventListener('click', async () => {
-      const email = prompt('Add registered user (enter their email address):')?.trim().toLowerCase();
+    let pendingInviteEmail = '';
+
+    function openAddUserModal() {
+      document.getElementById('addUserInputStep')?.classList.remove('hidden');
+      document.getElementById('addUserNotFoundStep')?.classList.add('hidden');
+      document.getElementById('inviteLinkResult')?.classList.add('hidden');
+      const input = document.getElementById('addUserEmailInput');
+      if (input) input.value = '';
+      document.getElementById('addUserModal')?.classList.remove('hidden');
+      setTimeout(() => input?.focus(), 50);
+    }
+
+    function closeAddUserModal() {
+      document.getElementById('addUserModal')?.classList.add('hidden');
+    }
+
+    document.getElementById('addUserEmailBtn')?.addEventListener('click', openAddUserModal);
+    document.getElementById('closeAddUserModalBtn')?.addEventListener('click', closeAddUserModal);
+    document.getElementById('cancelAddUserModalBtn')?.addEventListener('click', closeAddUserModal);
+    document.getElementById('tryAnotherEmailBtn')?.addEventListener('click', openAddUserModal);
+    document.getElementById('addUserEmailInput')?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') document.getElementById('submitAddUserBtn')?.click();
+    });
+
+    document.getElementById('inviteUserBtn')?.addEventListener('click', async () => {
+      if (!pendingInviteEmail) return;
+      const registerUrl = `${window.location.origin}/?signup=1&email=${encodeURIComponent(pendingInviteEmail)}`;
+      const urlEl = document.getElementById('inviteLinkUrlText');
+      if (urlEl) urlEl.textContent = registerUrl;
+      const mailtoEl = document.getElementById('mailtoInviteBtn');
+      if (mailtoEl) {
+        const subject = encodeURIComponent('Join me on Teams');
+        const body = encodeURIComponent(`Hi,\n\nI tried adding you on Teams. Register your account using this link:\n${registerUrl}\n`);
+        mailtoEl.href = `mailto:${encodeURIComponent(pendingInviteEmail)}?subject=${subject}&body=${body}`;
+      }
+      document.getElementById('inviteLinkResult')?.classList.remove('hidden');
+      try {
+        await navigator.clipboard.writeText(registerUrl);
+        showToast('Registration link copied! Share it to invite them.');
+      } catch {
+        showToast('Registration link generated below!');
+      }
+    });
+
+    document.getElementById('copyInviteRegisterLinkBtn')?.addEventListener('click', async () => {
+      const registerUrl = document.getElementById('inviteLinkUrlText')?.textContent || '';
+      if (!registerUrl) return;
+      try {
+        await navigator.clipboard.writeText(registerUrl);
+        showToast('Registration link copied!');
+      } catch {
+        prompt('Copy this registration link:', registerUrl);
+      }
+    });
+
+    document.getElementById('submitAddUserBtn')?.addEventListener('click', async () => {
+      const email = (document.getElementById('addUserEmailInput')?.value || '').trim().toLowerCase();
       if (!email || !email.includes('@')) return showToast('Enter a valid email address');
 
       try {
@@ -6188,6 +6402,14 @@
           }),
         });
         const data = await res.json();
+        if (res.status === 404 || data.userNotFound) {
+          pendingInviteEmail = email;
+          document.getElementById('notFoundEmailText').textContent = email;
+          document.getElementById('addUserInputStep')?.classList.add('hidden');
+          document.getElementById('addUserNotFoundStep')?.classList.remove('hidden');
+          document.getElementById('inviteLinkResult')?.classList.add('hidden');
+          return;
+        }
         if (!res.ok) {
           return showToast(data.error || 'Could not add user');
         }
@@ -6216,6 +6438,7 @@
         renderActiveChat();
         await loadMessagesForThread(thread);
         subscribeToChatRealtime();
+        closeAddUserModal();
         showToast(`Added ${displayName}! You can now chat in real time.`);
       } catch (err) {
         showToast(err.message || 'Could not add user');
@@ -6236,10 +6459,10 @@
       const listEl = document.getElementById('calendarEventsList');
       if (!listEl) return;
       try {
-        const { data: { session } } = await supabaseClient.auth.getSession();
-        if (session?.access_token) {
+        const token = await getFreshBearerToken();
+        if (token) {
           const res = await fetch('/api/meetings?action=list', {
-            headers: { Authorization: `Bearer ${session.access_token}` },
+            headers: { 'Authorization': `Bearer ${token}` },
           });
           if (res.ok) {
             const data = await res.json();
@@ -7132,6 +7355,11 @@ Click to join video conference`;
     });
     resetIdleTimer();
 
+    // Mobile back button in Chats
+    document.getElementById('chatMobileBackBtn')?.addEventListener('click', () => {
+      document.getElementById('chatsHubView')?.classList.remove('mobile-chat-open');
+    });
+
     // Chat ⋯ More dropdown menu toggle
     const chatMoreMenuBtn = document.getElementById('chatMoreMenuBtn');
     const chatMoreMenu = document.getElementById('chatMoreMenu');
@@ -7203,6 +7431,17 @@ Click to join video conference`;
       if (sharedRoom) document.getElementById('roomInput').value = sharedRoom;
       const params = new URLSearchParams(window.location.search);
       const hash = window.location.hash || '';
+      if (params.get('signup') === '1') {
+        isSignUp = true;
+        document.getElementById('authSubtitle').textContent = 'Create your Teams account';
+        document.getElementById('authSubmitBtn').textContent = 'Create Account';
+        document.getElementById('authToggleBtn').textContent = 'Already have an account? Sign in';
+        const inviteEmail = params.get('email');
+        if (inviteEmail) document.getElementById('authEmail').value = inviteEmail;
+        showScreen('authScreen');
+        showAuthSubView('authCredentialsView');
+        return;
+      }
       if (params.get('reset') === '1' || hash.includes('type=recovery')) {
         isPasswordRecovery = true;
         showScreen('authScreen');
@@ -7212,5 +7451,46 @@ Click to join video conference`;
       }
     });
   </script>
+
+    <!-- Add User & Invite Unregistered User Modal -->
+    <div id="addUserModal" class="teams-modal-backdrop hidden">
+      <div class="teams-modal">
+        <div class="teams-modal-head">
+          <h3>👤 Add User by Email</h3>
+          <button type="button" class="ctrl-btn" id="closeAddUserModalBtn" style="padding:4px 8px;">✕</button>
+        </div>
+        <div id="addUserInputStep">
+          <p style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">
+            Enter the email address of the person you want to chat with.
+          </p>
+          <input id="addUserEmailInput" class="auth-input" type="email" inputmode="email" placeholder="name@company.com" style="margin-bottom:12px;" />
+          <div class="invite-actions-row">
+            <button type="button" class="ctrl-btn" id="cancelAddUserModalBtn">Cancel</button>
+            <button type="button" class="btn-green" id="submitAddUserBtn" style="width:auto;padding:10px 18px;">Add User</button>
+          </div>
+        </div>
+        <div id="addUserNotFoundStep" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+          <p style="font-size:13.5px;color:#fecaca;font-weight:600;">
+            ⚠️ User doesn't exist
+          </p>
+          <p style="font-size:12.5px;color:var(--muted);">
+            <strong id="notFoundEmailText" style="color:var(--text);"></strong> is not registered with Teams yet. Click <strong>Invite User</strong> below to share the registration link.
+          </p>
+          <button type="button" class="btn-green" id="inviteUserBtn">📩 Invite User</button>
+          <div id="inviteLinkResult" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
+            <span style="font-size:11.5px;color:var(--muted);">Share this registration link with them:</span>
+            <div class="invite-link-box" id="inviteLinkUrlText"></div>
+            <div class="invite-actions-row">
+              <button type="button" class="btn-outline-green" id="copyInviteRegisterLinkBtn">📋 Copy Link</button>
+              <a id="mailtoInviteBtn" class="btn-outline-green" style="text-decoration:none;" href="#">✉️ Open Email</a>
+            </div>
+          </div>
+          <div class="invite-actions-row">
+            <button type="button" class="ctrl-btn" id="tryAnotherEmailBtn">← Try another email</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
 </body>
 </html>
