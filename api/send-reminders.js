@@ -1,7 +1,14 @@
 import { createClient } from '@supabase/supabase-js';
 
+function escapeHtml(str) {
+  return String(str || '').replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
+
 export default async function handler(req, res) {
   res.setHeader('Content-Type', 'application/json');
+  res.setHeader('Cache-Control', 'no-store');
 
   // Optional Vercel CRON_SECRET verification
   const cronSecret = process.env.CRON_SECRET;
@@ -52,7 +59,7 @@ export default async function handler(req, res) {
           html: `
             <div style="font-family:sans-serif;background:#090b14;color:#f3f7f5;padding:24px;border-radius:12px;">
               <h2 style="color:#6366f1;margin:0 0 10px;">Teams Meeting Reminder</h2>
-              <p>Your meeting <strong>${m.title}</strong> is starting soon.</p>
+              <p>Your meeting <strong>${escapeHtml(m.title)}</strong> is starting soon.</p>
               <p style="color:#9aa4bf;">Time: ${new Date(m.start_time).toUTCString()}</p>
               <a href="${joinLink}" style="display:inline-block;margin-top:12px;padding:12px 20px;background:#6366f1;color:#ffffff;text-decoration:none;font-weight:700;border-radius:8px;">
                 Join Video Conference

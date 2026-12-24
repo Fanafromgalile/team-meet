@@ -2804,6 +2804,218 @@
       justify-content: flex-end;
     }
 
+
+    /* ================= v1.6.0: FINAL MOBILE MEETINGS POLISH (High-Priority Cascade) ================= */
+    @media (max-width: 768px) {
+      /* 1. Top Navigation Bar — neat stacked layout on phone */
+      .lobby-topbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        padding: 12px !important;
+        margin-bottom: 14px !important;
+        border-radius: 14px !important;
+      }
+      .lobby-brand {
+        width: 100%;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px !important;
+      }
+      .topbar-nav {
+        width: 100%;
+        display: grid !important;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 4px;
+      }
+      .nav-tab-btn {
+        justify-content: center;
+        padding: 8px 6px !important;
+        font-size: 12px !important;
+        white-space: nowrap;
+      }
+      .lobby-user-bar {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding-top: 8px;
+        border-top: 1px solid var(--border);
+      }
+      .status-picker {
+        flex-shrink: 0;
+      }
+      #userGreeting {
+        flex: 1;
+        min-width: 0;
+        font-size: 12px;
+      }
+
+      /* 2. Meetings Dashboard (#meetingsHubView) — crisp vertical rhythm */
+      #meetingsHubView {
+        gap: 14px !important;
+      }
+      .hero-banner {
+        padding: 20px 18px !important;
+        border-radius: 16px !important;
+        gap: 14px !important;
+      }
+      .hero-banner h1 {
+        font-size: 22px !important;
+        line-height: 1.2 !important;
+      }
+      .hero-banner p {
+        font-size: 13px !important;
+      }
+      .hero-clock {
+        width: 100%;
+        text-align: left !important;
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        padding-top: 10px;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      .stats-strip {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 10px !important;
+      }
+      .stat-card {
+        padding: 12px !important;
+        gap: 10px !important;
+        border-radius: 12px !important;
+      }
+      .dashboard-grid {
+        grid-template-columns: 1fr !important;
+        gap: 12px !important;
+      }
+      .dash-card {
+        padding: 18px !important;
+        border-radius: 14px !important;
+      }
+      .dashboard-bottom-grid {
+        grid-template-columns: 1fr !important;
+        gap: 12px !important;
+      }
+      .recent-card {
+        padding: 16px 18px !important;
+        border-radius: 14px !important;
+        min-height: auto !important;
+      }
+
+      /* 3. Live Meeting Screen (#meetingScreen) — clean video grid & organized bottom bar */
+      #meetingScreen {
+        height: 100dvh !important;
+        padding-bottom: calc(116px + env(safe-area-inset-bottom)) !important;
+      }
+      #videoGrid {
+        grid-template-columns: 1fr !important;
+        gap: 10px !important;
+        padding: 10px !important;
+        align-content: start !important;
+      }
+      #videoGrid.has-screen-share {
+        grid-template-columns: repeat(2, 1fr) !important;
+      }
+      #videoGrid.has-screen-share .video-tile.screen-share {
+        height: 44dvh !important;
+        min-height: 220px !important;
+      }
+      .video-tile {
+        border-radius: 14px !important;
+      }
+      .meeting-controls-bar {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        justify-content: center !important;
+        height: auto !important;
+        padding: 8px 10px calc(10px + env(safe-area-inset-bottom)) !important;
+        gap: 6px !important;
+        background: rgba(9, 11, 20, 0.96) !important;
+        border-top: 1px solid rgba(99, 102, 241, 0.25) !important;
+      }
+      .controls-left {
+        width: 100%;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 6px !important;
+      }
+      .controls-left .room-chip {
+        max-width: 52% !important;
+        padding: 5px 10px !important;
+        font-size: 11px !important;
+      }
+      .controls-left .ctrl-btn {
+        padding: 6px 9px !important;
+        font-size: 11px !important;
+        min-height: 34px !important;
+      }
+      .controls-center {
+        width: 100%;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        gap: 6px !important;
+        padding-bottom: 2px !important;
+      }
+      .controls-center .ctrl-btn,
+      .controls-right .ctrl-btn {
+        min-height: 40px !important;
+        padding: 7px 11px !important;
+        font-size: 12px !important;
+        flex-shrink: 0 !important;
+      }
+      .controls-right {
+        width: 100%;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 6px !important;
+      }
+      .controls-right .ctrl-btn {
+        flex: 1;
+        justify-content: center;
+      }
+      .controls-right .popover-wrap {
+        flex: 1;
+        display: flex;
+      }
+      .controls-right .popover-wrap .ctrl-btn {
+        width: 100%;
+      }
+      .toolbar-menu {
+        position: fixed !important;
+        bottom: calc(122px + env(safe-area-inset-bottom)) !important;
+        left: 12px !important;
+        right: 12px !important;
+        transform: none !important;
+        min-width: 0 !important;
+        max-height: 55dvh;
+        overflow-y: auto;
+      }
+      .popover-menu {
+        position: fixed !important;
+        bottom: calc(122px + env(safe-area-inset-bottom)) !important;
+        left: 50% !important;
+        transform: translateX(-50%) !important;
+      }
+      .side-drawer {
+        width: 100% !important;
+        max-width: 100% !important;
+        height: calc(100dvh - 118px - env(safe-area-inset-bottom)) !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        border-left: none !important;
+      }
+    }
+
   </style>
   <script type="module">
     try {
@@ -2957,14 +3169,13 @@
           <button type="button" class="auth-toggle-btn" id="mfaEnrollCancelBtn">Cancel &amp; Sign Out</button>
         </div>
 
-        <!-- Email Verification Code (OTP) View -->
+        <!-- Google Authenticator (TOTP) Verify View (Returning Sign-Ins) -->
         <div id="mfaChallengeView" class="mfa-box hidden">
           <p class="mfa-note">
-            We sent a 6-digit verification code to <strong id="emailOtpTarget">your email</strong>. Enter it below to finish signing in.
+            Enter the 6-digit verification code from your <strong>Google Authenticator</strong> app to finish signing in.
           </p>
           <input id="mfaChallengeCodeInput" class="auth-input mfa-code-input" type="text" inputmode="numeric" maxlength="6" placeholder="000000" />
-          <button type="button" class="btn-green" id="mfaChallengeVerifyBtn">Verify Email Code</button>
-          <button type="button" class="auth-toggle-btn" id="emailOtpResendBtn" style="color:var(--green);">Resend 6-digit code</button>
+          <button type="button" class="btn-green" id="mfaChallengeVerifyBtn">Verify Code</button>
           <button type="button" class="auth-toggle-btn" id="mfaChallengeCancelBtn">Back to Sign In</button>
         </div>
 
@@ -4431,8 +4642,7 @@
       input.type = input.type === 'password' ? 'text' : 'password';
     });
 
-    let preferredAuthMethod = 'email';
-    localStorage.setItem('teams_auth_method', 'email');
+    let preferredAuthMethod = localStorage.getItem('teams_auth_method') || 'totp';
     let isGuestMode = false;
 
     document.querySelectorAll('.auth-method-opt').forEach((btn) => {
@@ -4523,7 +4733,7 @@
       const sub = document.getElementById('authSubtitle');
       if (sub) {
         if (viewId === 'mfaEnrollView') sub.textContent = 'Set up Google Authenticator';
-        else if (viewId === 'mfaChallengeView') sub.textContent = 'Email Verification Code';
+        else if (viewId === 'mfaChallengeView') sub.textContent = 'Two-Factor Verification';
         else if (viewId === 'guestJoinView') sub.textContent = 'Join Meeting as Guest';
         else if (viewId === 'resetPasswordView') sub.textContent = 'Set a New Password';
         else sub.textContent = isSignUp ? 'Create your Teams account' : 'Sign in to connect with your team';
@@ -4543,7 +4753,13 @@
       if (qrBox) {
         // Supabase returns a data:image/svg+xml;utf-8,... URI in data.totp.qr_code
         if (data.totp.qr_code.startsWith('data:')) {
-          qrBox.innerHTML = `<img src="${data.totp.qr_code}" alt="Google Authenticator QR Code" />`;
+          const img = document.createElement('img');
+          img.src = data.totp.qr_code;
+          img.alt = 'Google Authenticator QR Code';
+          img.style.width = '170px';
+          img.style.height = '170px';
+          qrBox.innerHTML = '';
+          qrBox.appendChild(img);
         } else {
           qrBox.innerHTML = data.totp.qr_code;
         }
@@ -4587,23 +4803,14 @@
 
     document.getElementById('mfaChallengeVerifyBtn')?.addEventListener('click', async () => {
       try {
-        if (!pendingOtpEmail) return showToast('Missing email — go back and sign in again');
-        const cleanCode = (document.getElementById('mfaChallengeCodeInput')?.value || '').replace(/\D/g, '').trim();
-        if (cleanCode.length !== 6) return showToast('Enter the 6-digit code from your email');
-
-        const { data, error } = await supabaseClient.auth.verifyOtp({
-          email: pendingOtpEmail,
-          token: cleanCode,
-          type: isSignUp ? 'signup' : 'email',
-        });
-        if (error) throw error;
-        if (data?.session) {
-          pendingOtpEmail = '';
-          showToast('Email verified! Welcome to Teams.');
+        const code = document.getElementById('mfaChallengeCodeInput')?.value;
+        const ok = await verifyMfaCode(pendingMfaFactorId, code);
+        if (ok) {
+          showToast('Verified!');
           await checkSession();
         }
       } catch (err) {
-        showToast(err.message || 'Invalid or expired code, try again');
+        showToast(err.message || 'Invalid code, try again');
       }
     });
 
@@ -4622,26 +4829,6 @@
       if (e.key === 'Enter') document.getElementById('mfaChallengeVerifyBtn')?.click();
     });
 
-    let pendingOtpEmail = '';
-
-    async function sendEmailOtp(email) {
-      const { error } = await supabaseClient.auth.signInWithOtp({
-        email,
-        options: { shouldCreateUser: false },
-      });
-      if (error) throw error;
-    }
-
-    document.getElementById('emailOtpResendBtn')?.addEventListener('click', async () => {
-      if (!pendingOtpEmail || !supabaseClient) return showToast('Enter your email and sign in again');
-      try {
-        await sendEmailOtp(pendingOtpEmail);
-        showToast('New 6-digit code sent to your email!');
-      } catch (err) {
-        showToast(err.message || 'Could not resend code — wait 60s and try again');
-      }
-    });
-
     document.getElementById('authSubmitBtn')?.addEventListener('click', async () => {
       if (!supabaseClient) return showToast('Please set SUPABASE_URL & SUPABASE_ANON_KEY in public/index.html');
       const email = document.getElementById('authEmail').value.trim();
@@ -4651,28 +4838,16 @@
       else localStorage.removeItem('teams_saved_email');
 
       try {
-        if (isSignUp) {
-          const res = await supabaseClient.auth.signUp({ email, password });
-          if (res.error) throw res.error;
-          pendingOtpEmail = email;
-          document.getElementById('emailOtpTarget').textContent = email;
-          document.getElementById('mfaChallengeCodeInput').value = '';
-          showAuthSubView('mfaChallengeView');
-          showToast('Account created! Enter the 6-digit code sent to your email.');
-          return;
-        }
-
-        // Sign In: verify password first, then send 6-digit email verification code
-        const res = await supabaseClient.auth.signInWithPassword({ email, password });
+        const res = isSignUp
+          ? await supabaseClient.auth.signUp({ email, password })
+          : await supabaseClient.auth.signInWithPassword({ email, password });
         if (res.error) throw res.error;
 
-        pendingOtpEmail = email;
-        await supabaseClient.auth.signOut();
-        await sendEmailOtp(email);
-        document.getElementById('emailOtpTarget').textContent = email;
-        document.getElementById('mfaChallengeCodeInput').value = '';
-        showAuthSubView('mfaChallengeView');
-        showToast('6-digit verification code sent to your email!');
+        if (isSignUp && !res.data.session) {
+          showToast('Account created! Confirm your email or disable "Confirm email" in Supabase Auth for instant Authenticator setup.');
+          return;
+        }
+        await checkSession();
       } catch (err) {
         showToast(err.message || 'Authentication failed');
       }
@@ -4691,7 +4866,28 @@
         return;
       }
 
-      // Google Authenticator disabled — using Password + Email OTP verification
+      // Check Google Authenticator (TOTP) assurance level before allowing dashboard access
+      const { data: aalData } = await supabaseClient.auth.mfa.getAuthenticatorAssuranceLevel();
+      const { data: factorsData } = await supabaseClient.auth.mfa.listFactors();
+      const verifiedTotp = (factorsData?.totp || []).find((f) => f.status === 'verified');
+
+      if (!verifiedTotp && preferredAuthMethod === 'totp') {
+        try {
+          await startMfaEnrollment();
+          return;
+        } catch (err) {
+          console.warn('MFA enroll warning:', err);
+          showToast(err.message || 'Could not start Authenticator setup');
+        }
+      }
+
+      if (verifiedTotp && aalData?.currentLevel !== 'aal2') {
+        pendingMfaFactorId = verifiedTotp.id;
+        document.getElementById('mfaChallengeCodeInput').value = '';
+        showScreen('authScreen');
+        showAuthSubView('mfaChallengeView');
+        return;
+      }
 
       currentUserName = session.user.user_metadata?.full_name || session.user.email.split('@')[0];
       document.getElementById('userGreeting').textContent = session.user.email;

@@ -29,6 +29,22 @@ export default async function handler(req, res) {
     const { action, room, locked } = body;
     if (!action || !room) return res.status(400).json({ error: 'Missing action or room' });
 
+    // Verify caller is the host of this meeting (if registered in meetings table)
+    const { data: meetingRow } = await supabase
+      .from('meetings')
+      .select('host_id, host_email')
+      .eq('room_code', room)
+      .maybeSingle();
+
+    if (meetingRow) {
+      const myEmail = (user.email || '').toLowerCase();
+      const isHost = meetingRow.host_id === user.id ||
+        (meetingRow.host_email || '').toLowerCase() === myEmail;
+      if (!isHost) {
+        return res.status(403).json({ error: 'Forbidden: only the meeting host can perform this action' });
+      }
+    }
+
     const httpUrl = livekitUrl.replace(/^wss:\/\//i, 'https://').replace(/^ws:\/\//i, 'http://');
     const roomService = new RoomServiceClient(httpUrl, livekitApiKey, livekitApiSecret);
 

@@ -4,6 +4,7 @@ import { AccessToken } from 'livekit-server-sdk';
 
 export default async function handler(req, res) {
   res.setHeader('Content-Type', 'application/json');
+  res.setHeader('Cache-Control', 'no-store');
   if (req.method === 'OPTIONS') return res.status(200).end();
   if (req.method !== 'GET' && req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
@@ -31,11 +32,9 @@ export default async function handler(req, res) {
     let participantIdentity = (body.participantID || body.identity || query.participantID || query.identity || '').toString().trim();
 
     if (isGuest) {
-      // Guest mode: no Supabase login required — only room code + display name
-      if (!participantIdentity) {
-        participantIdentity = `guest-${Math.random().toString(36).slice(2, 10)}`;
-      }
-      participantName = `${participantName || 'Guest'} (Guest)`;
+      // Guest mode: always assign a server-generated identity to prevent spoofing
+      participantIdentity = `guest-${crypto.randomUUID()}`;
+      participantName = `${(participantName || 'Guest').slice(0, 60)} (Guest)`;
     } else {
       if (!supabaseUrl || !supabaseServiceKey) {
         return res.status(500).json({ error: 'Missing Supabase env vars' });
