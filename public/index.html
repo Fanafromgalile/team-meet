@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#08090c" />
+  <meta name="theme-color" content="#5b5fc7" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -3534,6 +3534,375 @@
       }
       #calendarHubView {
         height: calc(100dvh - 56px - 64px - env(safe-area-inset-bottom)) !important;
+      }
+    }
+
+
+    /* ================= v5.0.0: CLEAN MICROSOFT TEAMS LIGHT & PURPLE THEME ================= */
+    :root {
+      --bg: #f5f5f5;
+      --bg-card: #ffffff;
+      --bg-card-hover: #f3f2f1;
+      --bg-input: #ffffff;
+      --border: #e1e1e1;
+      --border-green: #c5cbe8;
+      --green: #5b5fc7;
+      --green-dark: #4f52b2;
+      --green-soft: #e8ebfa;
+      --text: #242424;
+      --muted: #616161;
+      --danger: #c4314b;
+      --amber: #d97706;
+    }
+
+    body {
+      background: #f5f5f5 !important;
+      color: #242424 !important;
+    }
+
+    /* Desktop Shell */
+    #lobbyScreen:not(.hidden) {
+      background: #f5f5f5 !important;
+      grid-template-columns: 68px 1fr !important;
+      grid-template-rows: 48px 1fr !important;
+    }
+
+    /* Top Title / Search Bar (light gray like Teams) */
+    .lobby-topbar {
+      background: #ebebeb !important;
+      border-bottom: 1px solid #e0e0e0 !important;
+      height: 48px !important;
+      padding: 0 18px !important;
+      color: #242424 !important;
+    }
+    .lobby-brand > span {
+      color: #444791 !important;
+      font-weight: 700 !important;
+    }
+    .lobby-user-bar {
+      color: #424242 !important;
+    }
+    #userGreeting {
+      color: #242424 !important;
+    }
+
+    /* Left Navigation Rail (light Teams rail) */
+    .topbar-nav {
+      width: 68px !important;
+      background: #ebebeb !important;
+      border-right: 1px solid #e0e0e0 !important;
+      padding: 12px 6px !important;
+    }
+    .topbar-nav::before {
+      background: #5b5fc7 !important;
+      color: #ffffff !important;
+      width: 36px !important;
+      height: 36px !important;
+      font-size: 17px !important;
+      box-shadow: 0 4px 10px rgba(91, 95, 199, 0.3) !important;
+    }
+    .nav-tab-btn {
+      width: 56px !important;
+      height: 52px !important;
+      color: #616161 !important;
+      border: 1px solid transparent !important;
+      background: transparent !important;
+      border-radius: 8px !important;
+    }
+    .nav-tab-btn:hover {
+      background: #e0e0e0 !important;
+      color: #242424 !important;
+    }
+    .nav-tab-btn.active {
+      background: #e8ebfa !important;
+      color: #5b5fc7 !important;
+      border-color: transparent !important;
+      border-left: 3px solid #5b5fc7 !important;
+    }
+
+    /* Main Workspace Areas */
+    #meetingsHubView, #chatsHubView, #calendarHubView {
+      height: calc(100dvh - 48px) !important;
+      background: #f5f5f5 !important;
+    }
+    #chatsHubView {
+      grid-template-columns: 300px 1fr !important;
+      background: #ffffff !important;
+    }
+
+    /* Chat Sidebar */
+    .chat-sidebar {
+      background: #f0f0f0 !important;
+      border-right: 1px solid #e1e1e1 !important;
+    }
+    .chat-sidebar-head {
+      background: #f0f0f0 !important;
+      border-bottom: 1px solid #e1e1e1 !important;
+    }
+    .chat-sidebar-head h3 { color: #242424 !important; }
+    .chat-sidebar-search {
+      border-bottom: 1px solid #e1e1e1 !important;
+    }
+    .chat-sidebar-search input {
+      background: #ffffff !important;
+      border: 1px solid #d1d1d1 !important;
+      color: #242424 !important;
+    }
+    .chat-section-label { color: #616161 !important; }
+    .chat-thread-item:hover { background: #e6e6e6 !important; }
+    .chat-thread-item.active {
+      background: #e8ebfa !important;
+      border-color: transparent !important;
+    }
+    .chat-thread-item.active::before { background: #5b5fc7 !important; }
+    .thread-name { color: #242424 !important; }
+    .thread-preview, .thread-time { color: #616161 !important; }
+    .unread-pill { background: #5b5fc7 !important; color: #ffffff !important; }
+
+    /* Chat Main Pane */
+    .chat-main {
+      background: #ffffff !important;
+    }
+    .chat-main-header {
+      background: #ffffff !important;
+      border-bottom: 1px solid #e1e1e1 !important;
+      padding: 10px 16px !important;
+      flex-wrap: nowrap !important;
+      gap: 8px !important;
+    }
+    .chat-main-title {
+      color: #242424 !important;
+      min-width: 0;
+      flex-shrink: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .chat-main-actions {
+      display: flex !important;
+      align-items: center !important;
+      gap: 4px !important;
+      flex-shrink: 0 !important;
+      flex-wrap: nowrap !important;
+    }
+    .chat-main-actions .ctrl-btn {
+      padding: 6px 8px !important;
+      font-size: 11.5px !important;
+      border-radius: 6px !important;
+      background: #f5f5f5 !important;
+      border: 1px solid #d1d1d1 !important;
+      color: #242424 !important;
+      white-space: nowrap !important;
+    }
+    .chat-main-actions .ctrl-btn:hover {
+      background: #e8ebfa !important;
+      border-color: #5b5fc7 !important;
+      color: #5b5fc7 !important;
+    }
+    .chat-main-actions .ctrl-btn.active {
+      background: #5b5fc7 !important;
+      border-color: #5b5fc7 !important;
+      color: #ffffff !important;
+    }
+    .chat-subtabs {
+      background: #ffffff !important;
+      border-bottom: 1px solid #e1e1e1 !important;
+    }
+    .chat-subtab { color: #616161 !important; }
+    .chat-subtab.active {
+      color: #5b5fc7 !important;
+      border-bottom-color: #5b5fc7 !important;
+    }
+
+    /* Chat Bubbles (exact Microsoft Teams Light Purple + White) */
+    .hub-messages-area {
+      background: #f5f5f5 !important;
+    }
+    .hub-bubble {
+      background: #e8ebfa !important;
+      border: 1px solid #dce0f5 !important;
+      color: #242424 !important;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05) !important;
+      border-radius: 8px !important;
+    }
+    .hub-msg-row.self .hub-bubble {
+      background: #5b5fc7 !important;
+      border-color: #4f52b2 !important;
+      color: #ffffff !important;
+      border-radius: 8px !important;
+    }
+    .hub-msg-row:not(.self) .wa-meta-inline {
+      color: #616161 !important;
+    }
+    .hub-msg-row.self .wa-meta-inline {
+      color: rgba(255, 255, 255, 0.8) !important;
+    }
+    .msg-act-btn {
+      background: #ffffff !important;
+      border: 1px solid #d1d1d1 !important;
+      color: #424242 !important;
+    }
+    .msg-act-btn:hover {
+      background: #e8ebfa !important;
+      color: #5b5fc7 !important;
+      border-color: #5b5fc7 !important;
+    }
+
+    /* Chat Composer */
+    .hub-composer {
+      background: #f5f5f5 !important;
+      border-top: 1px solid #e1e1e1 !important;
+    }
+    .hub-composer-row {
+      background: #ffffff !important;
+      border: 1px solid #d1d1d1 !important;
+      border-radius: 8px !important;
+    }
+    .hub-composer-row:focus-within {
+      border-color: #5b5fc7 !important;
+      border-bottom: 2px solid #5b5fc7 !important;
+    }
+    .hub-composer textarea {
+      color: #242424 !important;
+    }
+    .hub-composer textarea::placeholder {
+      color: #707070 !important;
+    }
+    .hub-composer-row label.ctrl-btn,
+    #chatEmojiToggleBtn,
+    #chatVoiceNoteBtn {
+      color: #424242 !important;
+    }
+
+    /* Dashboard Cards & Hero Banner */
+    .hero-banner {
+      background: linear-gradient(135deg, #5b5fc7 0%, #444791 100%) !important;
+      color: #ffffff !important;
+      border: none !important;
+    }
+    .hero-banner p, .hero-clock .clock-date {
+      color: rgba(255, 255, 255, 0.88) !important;
+    }
+    .hero-badge {
+      background: rgba(255, 255, 255, 0.2) !important;
+      color: #ffffff !important;
+      border-color: rgba(255, 255, 255, 0.35) !important;
+    }
+    .dash-card, .recent-card, .stat-card {
+      background: #ffffff !important;
+      border: 1px solid #e1e1e1 !important;
+      color: #242424 !important;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04) !important;
+    }
+    .dash-card p, .stat-label, .recent-empty { color: #616161 !important; }
+    .stat-num { color: #242424 !important; }
+    .auth-input {
+      background: #ffffff !important;
+      border: 1px solid #d1d1d1 !important;
+      color: #242424 !important;
+    }
+    .btn-green {
+      background: #5b5fc7 !important;
+      color: #ffffff !important;
+      border-radius: 6px !important;
+      box-shadow: none !important;
+    }
+    .btn-green:hover {
+      background: #4f52b2 !important;
+    }
+    .btn-outline-green {
+      background: #e8ebfa !important;
+      color: #5b5fc7 !important;
+      border: 1px solid #c5cbe8 !important;
+    }
+    .ctrl-btn {
+      background: #ffffff !important;
+      border: 1px solid #d1d1d1 !important;
+      color: #242424 !important;
+    }
+    .ctrl-btn:hover {
+      background: #f3f2f1 !important;
+      border-color: #5b5fc7 !important;
+    }
+    .ctrl-btn.active {
+      background: #5b5fc7 !important;
+      border-color: #5b5fc7 !important;
+      color: #ffffff !important;
+    }
+    .ctrl-btn.logout-btn {
+      color: #c4314b !important;
+      border-color: rgba(196, 49, 75, 0.4) !important;
+    }
+    .chat-archived-toggle {
+      background: #f0f0f0 !important;
+      border-color: #e1e1e1 !important;
+      color: #424242 !important;
+    }
+
+    /* Calendar Light Theme */
+    .tcal-toolbar, .tcal-header-row, .tcal-time-col {
+      background: #ffffff !important;
+      border-color: #e1e1e1 !important;
+    }
+    .tcal-grid-wrap { background: #f5f5f5 !important; }
+    .tcal-month-title, .tcal-day-num { color: #242424 !important; }
+    .tcal-day-head, .tcal-time-label { color: #616161 !important; border-color: #e1e1e1 !important; }
+    .tcal-day-col { border-color: #e1e1e1 !important; background: #ffffff !important; }
+    .tcal-slot { border-color: #ebebeb !important; }
+    .tcal-quarter { border-color: #f3f3f3 !important; }
+    .tcal-event-block {
+      background: #e8ebfa !important;
+      border: 1px solid #c5cbe8 !important;
+      border-left: 3px solid #5b5fc7 !important;
+      color: #242424 !important;
+    }
+    .tcal-event-block span { color: #444791 !important; }
+
+    /* Auth Screen Light Teams Style */
+    #authScreen, .auth-shell, .auth-right {
+      background: #f5f5f5 !important;
+      color: #242424 !important;
+    }
+    .auth-left {
+      background: linear-gradient(160deg, #5b5fc7 0%, #444791 100%) !important;
+      color: #ffffff !important;
+    }
+    .auth-left .lead, .auth-left .feature-item span, .auth-stats .stat-lbl {
+      color: rgba(255, 255, 255, 0.86) !important;
+    }
+    .auth-left .feature-item strong, .auth-left .stat-val {
+      color: #ffffff !important;
+    }
+    #authCredentialsView, #guestJoinView, #mfaEnrollView, #mfaChallengeView, #resetPasswordView {
+      background: #ffffff !important;
+      border: 1px solid #e1e1e1 !important;
+      color: #242424 !important;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08) !important;
+    }
+
+    /* Modals & Popups Light Theme */
+    .teams-modal, .tcal-modal, #chatMessagePopup, #incomingCallModal .icm-card, .toolbar-menu, .chat-emoji-popover, #holdReactionMenu {
+      background: #ffffff !important;
+      border: 1px solid #d1d1d1 !important;
+      color: #242424 !important;
+    }
+    .toolbar-menu-item { color: #242424 !important; }
+    .toolbar-menu-item:hover { background: #e8ebfa !important; color: #5b5fc7 !important; }
+    .cmp-title, .icm-title { color: #242424 !important; }
+    .cmp-body, .icm-sub { color: #616161 !important; }
+
+    /* Mobile Bottom Tab Bar Light */
+    @media (max-width: 768px) {
+      .topbar-nav {
+        background: #ebebeb !important;
+        border-top: 1px solid #d1d1d1 !important;
+      }
+      #chatsHubView {
+        grid-template-columns: 1fr !important;
+        height: calc(100dvh - 48px - 64px - env(safe-area-inset-bottom)) !important;
+      }
+      #calendarHubView {
+        height: calc(100dvh - 48px - 64px - env(safe-area-inset-bottom)) !important;
       }
     }
 
