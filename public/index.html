@@ -5697,10 +5697,9 @@
       ':laugh:': '😂', ':thinking:': '🤔', ':ok:': '👌', ':star:': '⭐',
     };
 
-    const CHAT_STORAGE_KEY = 'teams_chats_hub_v2';
-    // Clear legacy demo chat cache if present
-    try { localStorage.removeItem('teams_chats_hub_v1'); } catch {}
-    let chatState = JSON.parse(localStorage.getItem(CHAT_STORAGE_KEY) || 'null') || {
+    // Pure Supabase Realtime (Idea 1): in-memory state only, no localStorage chat cache
+    try { localStorage.removeItem('teams_chats_hub_v1'); localStorage.removeItem('teams_chats_hub_v2'); } catch {}
+    let chatState = {
       activeId: null,
       compact: false,
       drafts: {},
@@ -5711,7 +5710,7 @@
     let selectedForForward = new Set();
 
     function saveChatState() {
-      try { localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(chatState)); } catch {}
+      // No-op in Pure Supabase Realtime mode: Supabase DB is the single source of truth.
     }
 
     function applyEmojiShortcodes(text) {
@@ -6272,23 +6271,29 @@
     }
 
     async function loadChatThreadsFromSupabase() {
+      if (!supabaseClient) return;
       try {
-        const token = await getFreshBearerToken();
-        if (!token) return;
         const { data: { session } } = await supabaseClient.auth.getSession();
-        const res = await fetch('/api/chats?action=list_threads', {
-          headers: { 'Authorization': `Bearer ${token}` },
-        });
-        if (!res.ok) return;
-        const data = await res.json();
-        if (Array.isArray(data.threads) && data.threads.length > 0) {
-          const myEmail = (session.user.email || '').toLowerCase();
-          data.threads.forEach((remote) => {
+        if (!session?.user) return;
+        const myEmail = (session.user.email || '').toLowerCase();
+
+        const { data: rows, error } = await supabaseClient
+          .from('chat_threads')
+          .select('*')
+          .order('created_at', { ascending: false });
+
+        if (error) {
+          console.warn('Direct Supabase threads load error:', error.message);
+          return;
+        }
+
+        if (Array.isArray(rows)) {
+          rows.forEach((remote) => {
             const existing = chatState.threads.find((t) => t.id === remote.id);
-            const otherEmail = (remote.members || []).find((e) => e.toLowerCase() !== myEmail) || remote.name;
+            const otherEmail = (remote.members || []).find((e) => String(e).toLowerCase() !== myEmail) || remote.name || 'Chat';
             const displayName = remote.name || otherEmail.split('@')[0];
             if (!existing) {
-              chatState.threads.unshift({
+              chatState.threads.push({
                 id: remote.id,
                 name: displayName,
                 email: otherEmail,
@@ -6302,7 +6307,6 @@
               });
             }
           });
-          saveChatState();
           renderChatSidebar();
         }
         subscribeToChatRealtime();
@@ -6312,17 +6316,20 @@
     }
 
     async function loadMessagesForThread(thread) {
-      if (!thread || !thread.isCloud) return;
+      if (!thread || !thread.isCloud || !supabaseClient) return;
       try {
-        const token = await getFreshBearerToken();
-        if (!token) return;
-        const res = await fetch(`/api/chats?action=list_messages&thread_id=${encodeURIComponent(thread.id)}`, {
-          headers: { 'Authorization': `Bearer ${token}` },
-        });
-        if (!res.ok) return;
-        const data = await res.json();
-        if (Array.isArray(data.messages)) {
-          thread.messages = data.messages.map((row) => ({
+        const { data: rows, error } = await supabaseClient
+          .from('chat_messages')
+          .select('*')
+          .eq('thread_id', thread.id)
+          .order('created_at', { ascending: true });
+
+        if (error) {
+          console.warn('Direct Supabase messages load error:', error.message);
+          return;
+        }
+        if (Array.isArray(rows)) {
+          thread.messages = rows.map((row) => ({
             id: row.id,
             sender: row.sender_name || row.sender_email || 'Member',
             sender_email: row.sender_email || '',
@@ -6334,7 +6341,6 @@
             file: row.file_data || null,
             reminder: null,
           }));
-          saveChatState();
           renderActiveChat();
         }
       } catch (err) {
@@ -6369,37 +6375,37 @@
       renderChatSidebar();
       renderActiveChat();
 
-      // Send through Supabase backend so the other user actually receives it!
-      if (thread.isCloud) {
+      // Pure Supabase Realtime (Idea 1): insert directly into chat_messages
+      if (thread.isCloud && supabaseClient) {
         try {
-          const token = await getFreshBearerToken();
-          if (!token) {
-            showToast('Session expired — please sign out and sign back in.');
-          } else {
-            const res = await fetch('/api/chats', {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${token}`,
-              },
-              body: JSON.stringify({
-                action: 'send_message',
-                thread_id: thread.id,
-                text,
-                file_data: filePayload,
-              }),
-            });
-            const data = await res.json();
-            if (res.ok && data.message) {
-              localMsg.id = data.message.id;
-              saveChatState();
-            } else {
-              showToast(data.error || 'Message saved locally only');
-            }
+          const { data: { session } } = await supabaseClient.auth.getSession();
+          if (!session?.user) {
+            showToast('Session expired — please sign in again.');
+            return;
+          }
+          const myEmail = (session.user.email || '').toLowerCase();
+          const { data: inserted, error } = await supabaseClient
+            .from('chat_messages')
+            .insert({
+              thread_id: thread.id,
+              sender_id: session.user.id,
+              sender_email: myEmail,
+              sender_name: currentUserName,
+              text,
+              file_data: filePayload || null,
+            })
+            .select()
+            .single();
+
+          if (error) {
+            console.warn('Direct Supabase insert error:', error.message);
+            showToast(`Could not send message: ${error.message}`);
+          } else if (inserted) {
+            localMsg.id = inserted.id;
           }
         } catch (err) {
           console.warn('Cloud message send failed:', err);
-          showToast('Could not deliver message to server');
+          showToast('Could not deliver message to Supabase');
         }
       }
     }
